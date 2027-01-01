@@ -609,7 +609,7 @@
     {
       "id": "eg",
       "title": "ترتيب الدوري المصري",
-      "meta": "بعد 13 جولة · ترانسفير ماركت",
+      "meta": "بعد 13 جولة · ترانسفير ماركت (تحديث 1 يناير)",
       "source_url": "https://www.transfermarkt.co.uk/egyptian-premier-league/tabelle/wettbewerb/EGY1",
       "zones": [],
       "rows": [
@@ -675,7 +675,7 @@
         },
         {
           "pos": 6,
-          "team": "الاتحاد السكندري",
+          "team": "Ittihad Alexandria SC",
           "p": 13,
           "w": 6,
           "d": 4,
@@ -699,7 +699,7 @@
         },
         {
           "pos": 8,
-          "team": "الشرقية إنبي",
+          "team": "El Sharkia Enppi FC",
           "p": 13,
           "w": 6,
           "d": 2,
@@ -711,7 +711,7 @@
         },
         {
           "pos": 9,
-          "team": "المقاولون العرب",
+          "team": "El Mokawloon SC",
           "p": 13,
           "w": 5,
           "d": 4,
@@ -723,7 +723,7 @@
         },
         {
           "pos": 10,
-          "team": "المصري",
+          "team": "El Masry SC",
           "p": 13,
           "w": 4,
           "d": 6,
@@ -747,7 +747,7 @@
         },
         {
           "pos": 12,
-          "team": "سموحة",
+          "team": "Smouha SC",
           "p": 13,
           "w": 4,
           "d": 4,
@@ -771,7 +771,7 @@
         },
         {
           "pos": 14,
-          "team": "وادي دجلة",
+          "team": "Wadi Degla FC",
           "p": 13,
           "w": 1,
           "d": 9,
@@ -783,7 +783,7 @@
         },
         {
           "pos": 15,
-          "team": "القناة",
+          "team": "Qanah FC",
           "p": 13,
           "w": 1,
           "d": 8,
@@ -795,7 +795,7 @@
         },
         {
           "pos": 16,
-          "team": "طلائع الجيش",
+          "team": "Tala&#039;ea El Gaish",
           "p": 13,
           "w": 2,
           "d": 5,
@@ -819,7 +819,7 @@
         },
         {
           "pos": 18,
-          "team": "م. السويس بتروجت",
+          "team": "Suez Petrojet FC",
           "p": 13,
           "w": 2,
           "d": 4,
@@ -843,7 +843,7 @@
         },
         {
           "pos": 20,
-          "team": "الجونة",
+          "team": "El Gouna FC",
           "p": 13,
           "w": 0,
           "d": 4,
@@ -858,7 +858,7 @@
     {
       "id": "epl",
       "title": "ترتيب الدوري الإنجليزي",
-      "meta": "بعد 18 جولة · ESPN",
+      "meta": "بعد 18 جولة · ESPN (تحديث 1 يناير)",
       "source_url": "https://www.espn.com/soccer/standings/_/league/eng.1",
       "zones": [
         {
