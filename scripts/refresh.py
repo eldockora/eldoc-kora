@@ -28,18 +28,19 @@ AR_DAYS = ["الاتنين", "التلات", "الأربع", "الخميس", "ا
 AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
              "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 
-# أسماء البطولات عند المزوّد → الاسم اللي بيظهر على الموقع
+# (بلد البطولة, اسم البطولة عند المزوّد) → الاسم اللي بيظهر على الموقع
 LEAGUES = {
-    "Egyptian Premier League": "الدوري المصري",
-    "Egypt Cup": "كأس مصر",
-    "Premier League": "الدوري الإنجليزي",
-    "La Liga": "الدوري الإسباني",
-    "Serie A": "الدوري الإيطالي",
-    "Ligue 1": "الدوري الفرنسي",
-    "Pro League": "الدوري السعودي",
-    "Saudi Pro League": "الدوري السعودي",
-    "Primeira Liga": "الدوري البرتغالي",
-    "UAE Pro League": "الدوري الإماراتي",
+    ("Egypt", "Premier League"): "الدوري المصري",
+    ("Egypt", "Cup"): "كأس مصر",
+    ("England", "Premier League"): "الدوري الإنجليزي",
+    ("Spain", "La Liga"): "الدوري الإسباني",
+    ("Italy", "Serie A"): "الدوري الإيطالي",
+    ("France", "Ligue 1"): "الدوري الفرنسي",
+    ("Saudi-Arabia", "Pro League"): "الدوري السعودي",
+    ("Saudi-Arabia", "Saudi Pro League"): "الدوري السعودي",
+    ("Portugal", "Primeira Liga"): "الدوري البرتغالي",
+    ("United-Arab-Emirates", "UAE Pro League"): "الدوري الإماراتي",
+    ("United-Arab-Emirates", "Pro League"): "الدوري الإماراتي",
 }
 
 TEAMS = {
@@ -132,8 +133,10 @@ def fetch_apifootball(key, season):
     def collect(items):
         out = []
         for it in items:
-            lg = ((it.get("league") or {}).get("name") or "").strip()
-            comp = LEAGUES.get(lg)
+            league = it.get("league") or {}
+            lg = (league.get("name") or "").strip()
+            country = (league.get("country") or "").strip()
+            comp = LEAGUES.get((country, lg))
             if not comp:
                 continue
             out.append((comp, to_match(it)))
