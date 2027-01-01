@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""تحديث بيانات ELDOC KORA من API-Football (خطة مجانية) + RSS.
+"""تحديث بيانات Mahmoud Sayed Kora من API-Football (خطة مجانية) + RSS.
 
     python3 scripts/refresh.py --provider apifootball --news
 

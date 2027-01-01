@@ -1,4 +1,4 @@
-/* ELDOC KORA — الواجهة
+/* Mahmoud Sayed Kora — الواجهة
  * 1) تنقّل (الشريط بيفضل شغّال مع السكرول)
  * 2) تحديث مباشر من API لو الإعدادات مفعّلة (config.js)
  * 3) إعادة تحميل تلقائي لملف البيانات الثابت لو autoRefreshSeconds > 0
@@ -186,10 +186,10 @@
         .then(function (res) {
           var fixtures = fromApiFootball(res[0]).concat(fromApiFootball(res[1]));
           var n = patchFixtures(fixtures);
-          console.info("[ELDOC KORA] live: " + n + " مباراة اتحدثت من API-Football");
+          console.info("[Mahmoud Sayed Kora] live: " + n + " مباراة اتحدثت من API-Football");
         })
         .catch(function (err) {
-          console.warn("[ELDOC KORA] فشل التحديث المباشر، البيانات الثابتة شغالة:", err.message);
+          console.warn("[Mahmoud Sayed Kora] فشل التحديث المباشر، البيانات الثابتة شغالة:", err.message);
         });
     } else if (live.provider === "thesportsdb") {
       var id = (live.leagues || {}).egypt || 4829;
@@ -201,7 +201,7 @@
           patchFixtures(fromSportsDb(res[0]).concat(fromSportsDb(res[1])));
         })
         .catch(function (err) {
-          console.warn("[ELDOC KORA] فشل تحديث TheSportsDB:", err.message);
+          console.warn("[Mahmoud Sayed Kora] فشل تحديث TheSportsDB:", err.message);
         });
     }
   }

@@ -1,4 +1,4 @@
-/* ELDOC KORA — إعدادات التشغيل
+/* Mahmoud Sayed Kora — إعدادات التشغيل
  *
  * النسخة الحالية بتشتغل من data/snapshot.json (ملف ثابت بيتولد من build.py).
  * عشان النتايج تتحدث لوحدها من API، املأ القسم live تحت وخلّي enabled = true.

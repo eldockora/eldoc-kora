@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""يبني index.html لموقع ELDOC KORA من data/snapshot.json.
+"""يبني index.html لموقع Mahmoud Sayed Kora من data/snapshot.json.
 
 التحديث: عدّل الملفات في data/ (أو خلي scripts/refresh.py يجيبها من الـAPI)
 وبعدين شغّل:  python3 build.py
@@ -167,7 +167,7 @@ def build():
 <meta property="og:title" content="{esc(meta.get("site"))}">
 <meta property="og:description" content="{esc(meta.get("tagline"))}">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%2300e07a' font-family='Arial' font-weight='bold'%3EEK%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%2300e07a' font-family='Arial' font-weight='bold'%3EMS%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -176,7 +176,7 @@ def build():
 <body>
 <header class="top" id="top">
   <div class="wrap top-in">
-    <div class="brand" dir="ltr"><span class="brand-dot"></span><b>ELDOC</b><i>KORA</i></div>
+    <div class="brand" dir="ltr"><span class="brand-dot"></span><span class="brand-txt"><b>MAHMOUD SAYED</b><i>KORA</i></span></div>
     <div class="stamp"><span class="pulse"></span>آخر تحديث <b>{esc(meta.get("updated_label"))}</b></div>
   </div>
   <nav class="nav"><div class="wrap nav-in">{nav_html}</div></nav>
@@ -220,7 +220,7 @@ def build():
 
 <footer class="foot">
   <div class="wrap">
-    <div class="foot-brand" dir="ltr"><b>ELDOC</b><i>KORA</i></div>
+    <div class="foot-brand" dir="ltr"><b>MAHMOUD SAYED</b><i>KORA</i></div>
     <p class="foot-note">{esc(meta.get("note"))}</p>
     <p class="foot-src">المصادر: {sources}</p>
     <p class="foot-time">آخر تحديث: {esc(meta.get("updated_label"))} · التوقيت: القاهرة</p>
