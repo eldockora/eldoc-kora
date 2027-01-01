@@ -43,6 +43,18 @@ LEAGUES = {
     ("United-Arab-Emirates", "Pro League"): "الدوري الإماراتي",
 }
 
+def _norm_key(value):
+    return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
+
+
+LEAGUES_NORM = {(_norm_key(c), _norm_key(l)): v for (c, l) in LEAGUES.items()}
+# أسماء بطولات مميزة تكفي لوحدها لو البلد مش واضح في الرد
+LEAGUES_BY_NAME = {
+    "egyptian premier league": "الدوري المصري",
+    "egypt cup": "كأس مصر",
+    "saudi pro league": "الدوري السعودي",
+}
+
 TEAMS = {
     "Pyramids": "بيراميدز", "Pyramids FC": "بيراميدز", "Al Ahly": "الأهلي",
     "Zamalek": "الزمالك", "Cleopatra FC": "سيراميكا كليوباترا",
@@ -136,7 +148,7 @@ def fetch_apifootball(key, season):
             league = it.get("league") or {}
             lg = (league.get("name") or "").strip()
             country = (league.get("country") or "").strip()
-            comp = LEAGUES.get((country, lg))
+            comp = LEAGUES_NORM.get((_norm_key(country), _norm_key(lg))) or LEAGUES_BY_NAME.get(_norm_key(lg))
             if not comp:
                 continue
             out.append((comp, to_match(it)))
