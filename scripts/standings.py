@@ -12,6 +12,7 @@ data/snapshot.json ويعيد بناء index.html لوحده.
 """
 import argparse
 import datetime as dt
+import html as html_lib
 import json
 import pathlib
 import re
@@ -55,6 +56,12 @@ def fetch(url, timeout=30):
         return r.read().decode("utf-8", "replace")
 
 
+def clean_club(name):
+    value = html_lib.unescape(str(name or ""))
+    value = re.sub(r"\s+(SC|FC|AFC|CF|Calcio|SAD)$", "", value.strip())
+    return value.strip()
+
+
 def strip_tags(value):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", value)).strip()
 
@@ -74,7 +81,7 @@ def parse_transfermarkt(html):
         rank = strip_tags(cells[0]).split(" ")[0]
         club_cell = cells[2]
         title = re.search(r'title="([^"]+)"', club_cell)
-        club = title.group(1) if title else strip_tags(club_cell)
+        club = clean_club(title.group(1) if title else strip_tags(club_cell))
         numbers = [strip_tags(c) for c in cells[3:10]]
         goals = numbers[4] if len(numbers) > 4 else ""
         goals_match = re.match(r"(\d+)\s*:\s*(\d+)", goals)
