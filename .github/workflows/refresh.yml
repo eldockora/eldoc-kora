@@ -1,0 +1,30 @@
+name: refresh-data
+
+# تحديث النتايج والترتيب والأخبار كل 3 ساعات، والنشر تلقائي على GitHub Pages
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: تحديث البيانات من API-Football
+        env:
+          APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
+        run: python3 scripts/refresh.py --provider apifootball --news
+      - name: حفظ التغييرات
+        run: |
+          git config user.name "eldoc-kora-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/snapshot.json index.html
+          git diff --staged --quiet || git commit -m "تحديث تلقائي للبيانات"
+          git push

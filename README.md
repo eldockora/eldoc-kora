@@ -82,8 +82,17 @@ RSS في الجول وكووورة مش شغالين (403/404). لو عايز أ
 
 ## النشر
 
-الموقع محتاج استضافة static بس (Netlify / Cloudflare Pages / GitHub Pages / أي هوست).
-كلهم محتاجين حساب. مش عملنا أي حساب — محتاجين موافقة المستخدم الأول.
+الموقع محتاج استضافة static بس (GitHub Pages / Netlify / Cloudflare Pages).
+كلهم محتاجين حساب — المستخدم لسه بيقرر.
+
+**GitHub Pages:** ارفع محتويات المجلد زي ما هي على فرع `main`، وفعّل Pages من
+Settings → Pages → Source: Deploy from a branch → main / root.
+الموقع بيبقى على `https://<user>.github.io/<repo>/`.
+
+**التحديث التلقائي بعد النشر:** `.github/workflows/refresh.yml` بيشغّل
+`scripts/refresh.py` كل 3 ساعات ويعمل كوميت بالتحديث.
+لازم يتضاف Secret في الريبو اسمه `APIFOOTBALL_KEY` (Settings → Secrets → Actions).
+المفتاح كده على GitHub بس، ومش موجود في أي ملف من الموقع.
 
 ## المصادر
 
