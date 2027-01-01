@@ -157,6 +157,25 @@ SPORT_RE = re.compile(
     r"ميسي|رونالدو|مونديال|تصفيات|الكونفدرالية|أبطال إفريقيا)(?![\u0621-\u064A])"
 )
 
+# عناوين التحديث اللحظي — بتقدم بسرعة وبتبقى غلط بعد الماتش
+STALE_RE = re.compile(r"(?:بعد مرور\s*\d+|الدقيقة\s*\d+|نتيجة مباراة|مباشر الآن|لايف)")
+
+# أسماء الأندية المصرية — بنستخدمها عشان مانكررش نفس الخبر من نفس المصدر
+CLUBS_RE = re.compile(
+    r"(?:الأهلي|الزمالك|بيراميدز|الإسماعيلي|الاتحاد السكندري|المصري|سموحة|إنبي|بتروجت|"
+    r"فيوتشر|مودرن|سيراميكا|الجونة|حرس الحدود|طلائع|الداخلية|البنك الأهلي|فاركو|"
+    r"بلدية المحلة|السكة الحديد|المقاولون|أسوان|الزرقا|غزل|المنيا|شبين|نجوم|بروكسي)"
+)
+
+# كورة مصرية بالتحديد — بنقدّمها في قايمة الأخبار لو المصدر مصري عام
+EGY_RE = re.compile(
+    r"(?:الأهلي|الزمالك|بيراميدز|الإسماعيلي|الاتحاد السكندري|المصري|سموحة|إنبي|بتروجت|"
+    r"فيوتشر|مودرن|سيراميكا|الجونة|حرس الحدود|طلائع|الداخلية|البنك الأهلي|فاركو|"
+    r"بلدية المحلة|السكة الحديد|المقاولون|أسوان|الزرقا|غزل|المنيا|شبين|نجوم|بروكسي|"
+    r"كأس مصر|الدوري المصري|منتخب مصر|الفراعنة|محمد صلاح|رمضان صبحي|حسام حسن|"
+    r"القلعة البيضاء|القلعة الحمراء|أهلاوي|زملكاوي)"
+)
+
 
 def get(url, headers=None, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": "ELDOC-KORA/1.0", **(headers or {})})
@@ -317,24 +336,50 @@ def fetch_thesportsdb(league_id=4829):
 
 # ---------------- أخبار من RSS ----------------
 def fetch_news(feeds, limit=10):
-    items = []
-    for url, source in feeds:
+    """feeds = [(url, اسم المصدر, فلتر إجباري أو None)].
+
+    بترجع أخبار كورة، وبتقدّم الأخبار المصرية، وبتشيل التكرار.
+    """
+    picked = []
+    seen_words = []
+    seen_clubs = []
+    per_source = {}
+    max_per_source = max(3, limit // 2)
+    for url, source, must in feeds:
         try:
-            root = ET.fromstring(get(url))
+            root = ET.fromstring(get(url, headers={
+                "User-Agent": "Mozilla/5.0 (compatible; ELDOC-KORA/1.0; +https://eldockora.github.io/eldoc-kora/)"}))
         except Exception as exc:  # noqa: BLE001
             print(f"  ! RSS فشل: {url} ({exc})", file=sys.stderr)
             continue
-        for it in root.iter("item"):
+        for pos, it in enumerate(root.iter("item")):
             title = (it.findtext("title") or "").strip()
             if not title:
                 continue
             if not SPORT_RE.search(title):
                 continue
+            if must is not None and not must.search(title):
+                continue
+            # بنستبعد عناوين التحديث اللحظي (بتبقى غلط بعد ما المباراة تخلص)
+            if STALE_RE.search(title):
+                continue
+            clubs = frozenset(CLUBS_RE.findall(title))
+            if clubs and any(src == source and (clubs <= c or c <= clubs) for src, c in seen_clubs):
+                continue
+            words = {w for w in re.split(r"[^\w\u0621-\u064A]+", title) if len(w) > 2}
+            if any(len(words & w2) / max(1, len(words | w2)) > 0.45 for w2 in seen_words):
+                continue
+            if clubs:
+                seen_clubs.append((source, clubs))
+            seen_words.append(words)
+            if per_source.get(source, 0) >= max_per_source:
+                continue
+            per_source[source] = per_source.get(source, 0) + 1
             link = (it.findtext("link") or "").strip()
-            items.append({"title": title, "source": source, "url": link or url, "time": ""})
-            if len(items) >= limit:
-                return items
-    return items
+            picked.append(((0 if EGY_RE.search(title) else 1, pos),
+                           {"title": title, "source": source, "url": link or url, "time": ""}))
+    picked.sort(key=lambda t: t[0])
+    return [item for _, item in picked[:limit]]
 
 
 def main():
@@ -387,8 +432,13 @@ def main():
             snap["standings"][0]["meta"] = "من TheSportsDB (الخطة المجانية: أول 5 فرق بس)"
 
     if args.news:
+        # كل المصادر دي اتعصرت واتأكدنا إنها شغالة من غير حساب (يناير 2027).
+        # المصري العام (فيتو) بناخد منه الكورة المصرية بس؛ الباقي أقسام رياضة.
         feeds = [
-            ("https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9", "الجزيرة"),
+            ("https://www.vetogate.com/rss", "فيتو", EGY_RE),
+            ("https://www.skynewsarabia.com/rss/sport.xml", "سكاي نيوز عربية", None),
+            ("https://www.alquds.co.uk/category/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9/feed/", "القدس العربي", None),
+            ("https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9", "الجزيرة", None),
         ]
         items = fetch_news(feeds)
         if items:
