@@ -2,8 +2,8 @@
   "meta": {
     "site": "ELDOC KORA",
     "tagline": "أخبار ونتايج الكورة المصرية والعالمية",
-    "updated_at": "2027-01-01T19:20:00+02:00",
-    "updated_label": "الجمعة 1 يناير 2027 · 7:20 م",
+    "updated_at": "2027-01-01T19:32:08+02:00",
+    "updated_label": "الجمعة 1 يناير 2027 · 7:32 م",
     "timezone": "Africa/Cairo",
     "note": "الأرقام والمواعيد متجمعة من المصادر المكتوبة تحت وقت التحديث. اللي مش موجود في المصدر سايبينه فاضي مش مخمّن.",
     "sources": [
@@ -29,20 +29,6 @@
     "label": "الجمعة 1 يناير",
     "groups": [
       {
-        "competition": "كأس مصر · دور الـ16",
-        "matches": [
-          {
-            "home": "الأهلي",
-            "away": "م. السويس بتروجت",
-            "time": "17:00",
-            "status": "live",
-            "sh": "0",
-            "sa": "0",
-            "badge": "90+"
-          }
-        ]
-      },
-      {
         "competition": "الدوري السعودي",
         "matches": [
           {
@@ -50,8 +36,8 @@
             "away": "الفتح",
             "time": "14:50",
             "status": "ft",
-            "sh": "2",
-            "sa": "0",
+            "sh": 2,
+            "sa": 0,
             "badge": "انتهت"
           },
           {
@@ -59,8 +45,8 @@
             "away": "أهلي جدة",
             "time": "16:00",
             "status": "ft",
-            "sh": "2",
-            "sa": "2",
+            "sh": 2,
+            "sa": 2,
             "badge": "انتهت"
           },
           {
@@ -68,9 +54,23 @@
             "away": "الهلال",
             "time": "18:30",
             "status": "live",
-            "sh": "0",
-            "sa": "1",
-            "badge": "مباشر"
+            "sh": 0,
+            "sa": 1,
+            "badge": "45′"
+          }
+        ]
+      },
+      {
+        "competition": "كأس مصر",
+        "matches": [
+          {
+            "home": "الأهلي",
+            "away": "م. السويس بتروجت",
+            "time": "17:00",
+            "status": "live",
+            "sh": 1,
+            "sa": 0,
+            "badge": "116′"
           }
         ]
       },
@@ -81,21 +81,10 @@
             "home": "ليدز يونايتد",
             "away": "إيفرتون",
             "time": "22:00",
-            "status": "ns"
-          }
-        ]
-      },
-      {
-        "competition": "دوري نجوم العراق",
-        "matches": [
-          {
-            "home": "غاز الشمال",
-            "away": "ديالى",
-            "time": "15:30",
-            "status": "ft",
-            "sh": "1",
-            "sa": "3",
-            "badge": "انتهت"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           }
         ]
       }
@@ -105,49 +94,152 @@
     "label": "السبت 2 يناير",
     "groups": [
       {
+        "competition": "الدوري الإيطالي",
+        "matches": [
+          {
+            "home": "كالياري",
+            "away": "جنوى",
+            "time": "13:30",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "فيورنتينا",
+            "away": "لاتسيو",
+            "time": "16:00",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "تورينو",
+            "away": "فينيسيا",
+            "time": "16:00",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "روما",
+            "away": "فروزينوني",
+            "time": "19:00",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "مونزا",
+            "away": "ميلان",
+            "time": "21:45",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          }
+        ]
+      },
+      {
         "competition": "الدوري الإنجليزي",
         "matches": [
           {
             "home": "برايتون",
             "away": "مانشستر يونايتد",
             "time": "14:30",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "أرسنال",
             "away": "إبسويتش تاون",
             "time": "17:00",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "برينتفورد",
             "away": "كريستال بالاس",
             "time": "17:00",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "ليفربول",
             "away": "كوفنتري سيتي",
             "time": "17:00",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "نوتنجهام فورست",
             "away": "فولام",
             "time": "17:00",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "سندرلاند",
             "away": "هال سيتي",
             "time": "17:00",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "بورنموث",
             "away": "أستون فيلا",
             "time": "19:30",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          }
+        ]
+      },
+      {
+        "competition": "الدوري الإماراتي",
+        "matches": [
+          {
+            "home": "الظفرة",
+            "away": "عجمان",
+            "time": "14:55",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "يونايتد إف سي",
+            "away": "العين",
+            "time": "14:55",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "الوصل",
+            "away": "النصر",
+            "time": "18:00",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           }
         ]
       },
@@ -158,95 +250,37 @@
             "home": "رايو فايكانو",
             "away": "أتلتيكو مدريد",
             "time": "15:00",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "ليفانتي",
             "away": "فالنسيا",
             "time": "17:15",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "ريال سوسيداد",
             "away": "أوساسونا",
             "time": "19:30",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "إسبانيول",
             "away": "برشلونة",
             "time": "22:00",
-            "status": "ns"
-          }
-        ]
-      },
-      {
-        "competition": "الدوري الإيطالي",
-        "matches": [
-          {
-            "home": "كالياري",
-            "away": "جنوى",
-            "time": "13:30",
-            "status": "ns"
-          },
-          {
-            "home": "فيورنتينا",
-            "away": "لاتسيو",
-            "time": "16:00",
-            "status": "ns"
-          },
-          {
-            "home": "تورينو",
-            "away": "فينيسيا",
-            "time": "16:00",
-            "status": "ns"
-          },
-          {
-            "home": "روما",
-            "away": "فروزينوني",
-            "time": "19:00",
-            "status": "ns"
-          },
-          {
-            "home": "مونزا",
-            "away": "ميلان",
-            "time": "21:45",
-            "status": "ns"
-          }
-        ]
-      },
-      {
-        "competition": "الدوري الفرنسي",
-        "matches": [
-          {
-            "home": "ستاد بريست",
-            "away": "أولمبيك مارسيليا",
-            "time": "18:00",
-            "status": "ns"
-          },
-          {
-            "home": "موناكو",
-            "away": "نيس",
-            "time": "22:00",
-            "status": "ns"
-          },
-          {
-            "home": "لوريان",
-            "away": "أوكسير",
-            "time": "22:00",
-            "status": "ns"
-          },
-          {
-            "home": "تولوز",
-            "away": "أنجيه",
-            "time": "22:00",
-            "status": "ns"
-          },
-          {
-            "home": "تروا",
-            "away": "ستاد رين",
-            "time": "22:00",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           }
         ]
       },
@@ -257,19 +291,78 @@
             "home": "الفيصلي",
             "away": "الرياض",
             "time": "15:30",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "الدرعية",
             "away": "الشباب",
             "time": "16:55",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           },
           {
             "home": "القادسية",
             "away": "الخليج",
             "time": "18:30",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          }
+        ]
+      },
+      {
+        "competition": "الدوري الفرنسي",
+        "matches": [
+          {
+            "home": "ستاد بريست",
+            "away": "أولمبيك مارسيليا",
+            "time": "18:00",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "لوريان",
+            "away": "أوكسير",
+            "time": "22:00",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "موناكو",
+            "away": "نيس",
+            "time": "22:00",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "تولوز",
+            "away": "أنجيه",
+            "time": "22:00",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
+          },
+          {
+            "home": "تروا",
+            "away": "ستاد رين",
+            "time": "22:00",
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           }
         ]
       },
@@ -277,33 +370,13 @@
         "competition": "الدوري البرتغالي",
         "matches": [
           {
-            "home": "سانتا كلارا",
-            "away": "سبورتنج لشبونة",
+            "home": "سبورتنج لشبونة",
+            "away": "سانتا كلارا",
             "time": "22:30",
-            "status": "ns"
-          }
-        ]
-      },
-      {
-        "competition": "الدوري الإماراتي",
-        "matches": [
-          {
-            "home": "يونايتد إف سي",
-            "away": "العين",
-            "time": "14:55",
-            "status": "ns"
-          },
-          {
-            "home": "الظفرة",
-            "away": "عجمان",
-            "time": "18:00",
-            "status": "ns"
-          },
-          {
-            "home": "الوصل",
-            "away": "النصر",
-            "time": "18:00",
-            "status": "ns"
+            "status": "ns",
+            "sh": null,
+            "sa": null,
+            "badge": ""
           }
         ]
       }
@@ -311,60 +384,28 @@
   },
   "results": [
     {
-      "label": "النهاردة · 1 يناير",
+      "label": "الخميس 31 ديسمبر",
       "groups": [
         {
-          "competition": "الدوري السعودي",
-          "matches": [
-            {
-              "home": "أبها",
-              "away": "الفتح",
-              "status": "ft",
-              "sh": "2",
-              "sa": "0"
-            },
-            {
-              "home": "نيوم",
-              "away": "أهلي جدة",
-              "status": "ft",
-              "sh": "2",
-              "sa": "2"
-            }
-          ]
-        },
-        {
-          "competition": "دوري نجوم العراق",
-          "matches": [
-            {
-              "home": "غاز الشمال",
-              "away": "ديالى",
-              "status": "ft",
-              "sh": "1",
-              "sa": "3"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "label": "31 ديسمبر",
-      "groups": [
-        {
-          "competition": "كأس مصر · دور الـ16",
+          "competition": "كأس مصر",
           "matches": [
             {
               "home": "بيراميدز",
               "away": "البنك الأهلي",
+              "time": "15:00",
               "status": "ft",
-              "sh": "1",
-              "sa": "0"
+              "sh": 1,
+              "sa": 0,
+              "badge": "انتهت"
             },
             {
               "home": "الزمالك",
               "away": "الشرقية إنبي",
+              "time": "15:00",
               "status": "ft",
-              "sh": "0",
-              "sa": "1"
+              "sh": 0,
+              "sa": 1,
+              "badge": "انتهت"
             }
           ]
         },
@@ -374,23 +415,29 @@
             {
               "home": "الاتفاق",
               "away": "الفيحاء",
+              "time": "15:10",
               "status": "ft",
-              "sh": "2",
-              "sa": "1"
+              "sh": 2,
+              "sa": 1,
+              "badge": "انتهت"
             },
             {
               "home": "الخلود",
               "away": "الحزم",
+              "time": "17:10",
               "status": "ft",
-              "sh": "1",
-              "sa": "3"
+              "sh": 1,
+              "sa": 3,
+              "badge": "انتهت"
             },
             {
               "home": "الاتحاد",
               "away": "التعاون",
+              "time": "19:00",
               "status": "ft",
-              "sh": "2",
-              "sa": "2"
+              "sh": 2,
+              "sa": 2,
+              "badge": "انتهت"
             }
           ]
         }
@@ -1081,57 +1128,21 @@
     "label": "آخر الأخبار",
     "items": [
       {
-        "title": "مباشر كأس مصر: الأهلي 0-0 منتخب السويس بتروجت.. وخروج إمام عاشور",
-        "source": "في الجول",
-        "url": "https://www.filgoal.com",
+        "title": "فليك يزف أنباء سارة لجماهير برشلونة قبل ديربي كتالونيا",
+        "source": "الجزيرة",
+        "url": "https://www.aljazeera.net/sport/2027/1/1/%d9%81%d9%84%d9%8a%d9%83-%d9%84%d8%a7%d9%85%d9%8a%d9%86-%d8%ac%d9%85%d8%a7%d9%84-%d8%a5%d8%b3%d8%a8%d8%a7%d9%86%d9%8a%d9%88%d9%84-%d9%85%d8%a8%d8%a7%d8%b1%d8%a7%d8%a9?traffic_source=rss",
         "time": ""
       },
       {
-        "title": "صنداونز يعلن وفاة لاعبه البرازيلي أرثر ساليس عن 24 عامًا",
-        "source": "كووورة",
-        "url": "https://www.kooora.com",
-        "time": "11:25 ص"
-      },
-      {
-        "title": "ريال مدريد يحدد بديل إندريك بعد الإصابة",
-        "source": "كووورة",
-        "url": "https://www.kooora.com",
-        "time": "11:34 ص"
-      },
-      {
-        "title": "فليك يحسم موقف يامال وجارسيا في ديربي كتالونيا",
-        "source": "كووورة",
-        "url": "https://www.kooora.com",
-        "time": "8:44 ص"
-      },
-      {
-        "title": "نيوم يخطف تعادلًا قاتلًا من أهلي جدة ويضيّق الخناق على بوسيتش",
-        "source": "كووورة",
-        "url": "https://www.kooora.com",
-        "time": "11:04 ص"
-      },
-      {
-        "title": "بدر حامد يعتذر عن عدم تولي مهمة قطاعات الكرة في الزمالك",
-        "source": "في الجول",
-        "url": "https://www.filgoal.com",
+        "title": "عمل في جمع النفايات وأبهر العالم في المونديال.. فوزينيا يفوز بجائزة لاعب العام في سن الأربعين",
+        "source": "الجزيرة",
+        "url": "https://www.aljazeera.net/sport/2027/1/1/%d8%b9%d9%85%d9%84-%d9%81%d9%8a-%d8%ac%d9%85%d8%b9-%d8%a7%d9%84%d9%86%d9%81%d8%a7%d9%8a%d8%a7%d8%aa-%d9%88%d8%a3%d8%a8%d9%87%d8%b1-%d8%a7%d9%84%d8%b9%d8%a7%d9%84%d9%85-%d9%81%d9%8a?traffic_source=rss",
         "time": ""
       },
       {
-        "title": "أجندة الزمالك في يناير: 8 مباريات بينهم السوبر المصري",
-        "source": "في الجول",
-        "url": "https://www.filgoal.com",
-        "time": ""
-      },
-      {
-        "title": "صفقات سوق الانتقالات الشتوية في الدوري المصري 2027",
-        "source": "في الجول",
-        "url": "https://www.filgoal.com",
-        "time": ""
-      },
-      {
-        "title": "دي زيربي: مرموش يغيب أمام مانشستر سيتي",
-        "source": "في الجول",
-        "url": "https://www.filgoal.com",
+        "title": "كابوس \"كامب نو\" يثير قلق برشلونة.. هل يطول المنفى في \"مونتجويك\"؟",
+        "source": "الجزيرة",
+        "url": "https://www.aljazeera.net/sport/2027/1/1/%d9%83%d8%a7%d9%85%d8%a8-%d9%86%d9%88-%d8%a8%d8%b1%d8%b4%d9%84%d9%88%d9%86%d8%a9-%d8%b3%d9%82%d9%81-%d9%85%d9%88%d9%86%d8%aa%d8%ac%d9%88%d9%8a%d9%83?traffic_source=rss",
         "time": ""
       }
     ]

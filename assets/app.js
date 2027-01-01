@@ -23,19 +23,29 @@
     });
   }
 
-  if ("IntersectionObserver" in window && sections.length) {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) setActive(e.target.id);
-        });
-      },
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
-    sections.forEach(function (s) {
-      io.observe(s);
-    });
+  var ticking = false;
+
+  function syncActive() {
+    var threshold = 130;
+    var current = sections.length ? sections[0].id : null;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= threshold) current = sections[i].id;
+    }
+    if (current) setActive(current);
+    ticking = false;
   }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(syncActive);
+      }
+    },
+    { passive: true }
+  );
+  syncActive();
 
   /* ---------- أدوات ---------- */
   function norm(name) {

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""تحديث بيانات ELDOC KORA من مصدر خارجي.
+"""تحديث بيانات ELDOC KORA من API-Football (خطة مجانية) + RSS.
 
-الطريقة الآمنة (المفتاح مش بيوصل للمتصفح):
-    export APIFOOTBALL_KEY="مفتاحك"
     python3 scripts/refresh.py --provider apifootball --news
 
-من غير مفتاح (بيانات محدودة، بس شغالة):
-    python3 scripts/refresh.py --provider thesportsdb
+المفتاح: متغير البيئة APIFOOTBALL_KEY، أو ملف خاص بره مجلد الموقع:
+    /workspace/.secrets/apifootball.key
+ممنوع يتكتب المفتاح في أي ملف من ملفات الموقع نفسه.
 
-بعد التحديث بيشتغل build.py تلقائيًا ويعيد بناء index.html.
+ملاحظة عن الخطة المجانية (اتأكدنا منها بالاختبار):
+- المباريات بالتاريخ (fixtures?date=...) شغالة، وفيها النتايج والدقايق المباشرة.
+- الترتيب (standings) **مش** متاح للموسم الحالي على الخطة المجانية
+  (الرسالة: "Free plans do not have access to this season, try from 2023 to 2025").
+  فبنستخدم API للمباريات والنتايج، والترتيب بيفضل من مصدر عام (ترانسفير ماركت / ESPN).
 """
 import argparse
 import datetime as dt
@@ -17,11 +20,13 @@ import os
 import pathlib
 import re
 import sys
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SNAP = ROOT / "data" / "snapshot.json"
+KEY_FILE = pathlib.Path("/workspace/.secrets/apifootball.key")
 TZ = dt.timezone(dt.timedelta(hours=2))  # القاهرة
 
 AR_DAYS = ["الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت", "الأحد"]
@@ -43,12 +48,12 @@ LEAGUES = {
     ("United-Arab-Emirates", "Pro League"): "الدوري الإماراتي",
 }
 
+
 def _norm_key(value):
     return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
 
 
 LEAGUES_NORM = {(_norm_key(c), _norm_key(l)): name for (c, l), name in LEAGUES.items()}
-# أسماء بطولات مميزة تكفي لوحدها لو البلد مش واضح في الرد
 LEAGUES_BY_NAME = {
     "egyptian premier league": "الدوري المصري",
     "egypt cup": "كأس مصر",
@@ -56,29 +61,101 @@ LEAGUES_BY_NAME = {
 }
 
 TEAMS = {
+    # مصر
     "Pyramids": "بيراميدز", "Pyramids FC": "بيراميدز", "Al Ahly": "الأهلي",
-    "Zamalek": "الزمالك", "Cleopatra FC": "سيراميكا كليوباترا",
-    "Ceramica Cleopatra": "سيراميكا كليوباترا", "Modern Sport": "مودرن سبورت",
+    "Al Ahly FC": "الأهلي", "Zamalek": "الزمالك", "Zamalek SC": "الزمالك",
+    "Cleopatra FC": "سيراميكا كليوباترا", "Ceramica Cleopatra": "سيراميكا كليوباترا",
+    "Modern Sport": "مودرن سبورت", "Modern Sport Club": "مودرن سبورت",
     "Ittihad Alexandria": "الاتحاد السكندري", "Zed FC": "زد", "ZED": "زد",
     "El Sharkia Enppi": "الشرقية إنبي", "Enppi": "الشرقية إنبي",
     "El Mokawloon": "المقاولون العرب", "Al-Mokawloon al-Arab": "المقاولون العرب",
     "El Masry": "المصري", "Bank El Ahly": "البنك الأهلي", "Smouha": "سموحة",
     "Ghazl El Mahalla": "غزل المحلة", "Wadi Degla": "وادي دجلة", "Qanah": "القناة",
     "Tala'ea El Gaish": "طلائع الجيش", "Abo Qir Fertilizers": "أبو قير للأسمدة",
-    "Suez Petrojet": "م. السويس بتروجت", "Petrol Asyut": "بترول أسيوط",
-    "El Gouna": "الجونة", "Arsenal": "أرسنال", "Manchester City": "مانشستر سيتي",
-    "Brighton": "برايتون", "Liverpool": "ليفربول", "Leeds": "ليدز يونايتد",
+    "Suez Petrojet": "م. السويس بتروجت", "Petrojet": "م. السويس بتروجت",
+    "Petrol Asyut": "بترول أسيوط", "El Gouna": "الجونة",
+    # إنجلترا
+    "Arsenal": "أرسنال", "Manchester City": "مانشستر سيتي", "Brighton": "برايتون",
+    "Liverpool": "ليفربول", "Leeds": "ليدز يونايتد", "Leeds United": "ليدز يونايتد",
     "Brentford": "برينتفورد", "Chelsea": "تشيلسي", "Aston Villa": "أستون فيلا",
-    "Newcastle": "نيوكاسل", "Bournemouth": "بورنموث", "Hull City": "هال سيتي",
-    "Tottenham": "توتنهام", "Nottingham Forest": "نوتنجهام فورست", "Everton": "إيفرتون",
-    "Manchester United": "مانشستر يونايتد", "Sunderland": "سندرلاند",
+    "Newcastle": "نيوكاسل", "Newcastle United": "نيوكاسل", "Bournemouth": "بورنموث",
+    "Hull City": "هال سيتي", "Tottenham": "توتنهام", "Nottingham Forest": "نوتنجهام فورست",
+    "Everton": "إيفرتون", "Manchester United": "مانشستر يونايتد", "Sunderland": "سندرلاند",
     "Coventry": "كوفنتري سيتي", "Fulham": "فولام", "Crystal Palace": "كريستال بالاس",
-    "Ipswich": "إبسويتش تاون",
+    "Ipswich": "إبسويتش تاون", "Ipswich Town": "إبسويتش تاون",
+    # السعودية
+    "Abha": "أبها", "Al-Fateh": "الفتح", "NEOM": "نيوم", "Al-Ahli Jeddah": "أهلي جدة",
+    "Al-Nassr": "النصر", "Al-Hilal Saudi FC": "الهلال", "Al-Hilal": "الهلال",
+    "Al-Ittihad FC": "الاتحاد", "Al-Ittihad": "الاتحاد", "Al-Taawoun": "التعاون",
+    "Al-Khaleej": "الخليج", "Al-Riyadh": "الرياض", "Al-Faisaly": "الفيصلي",
+    "Al-Shabab": "الشباب", "Al-Qadsiah": "القادسية", "Al-Diriyah": "الدرعية",
+    "Al-Fayha": "الفيحاء", "Al-Hazem": "الحزم", "Al-Kholood": "الخلود",
+    "Al-Ettifaq": "الاتفاق", "Al-Okhdood": "الأخدود", "Damac": "ضمك",
+    "Al-Raed": "الرائد", "Al-Wehda": "الوحدة", "Al-Najma": "النجمة",
+    "Al Taawon": "التعاون", "Al Taawoun": "التعاون", "Al Kholood": "الخلود",
+    "Al Khulood": "الخلود", "Al Hazm": "الحزم", "Al Khaleej": "الخليج",
+    "Al Ettifaq": "الاتفاق", "Al Fateh": "الفتح", "Al Riyadh": "الرياض",
+    "Al Shabab": "الشباب", "Al Qadsiah": "القادسية", "Al Fayha": "الفيحاء",
+    "Al Okhdood": "الأخدود", "Al Najma": "النجمة", "Al Diriyah": "الدرعية",
+    "Al Faisaly": "الفيصلي", "Al Ittihad": "الاتحاد", "Al Hilal": "الهلال",
+    "Al Nassr": "النصر", "Al Ahli Jeddah": "أهلي جدة", "Al Ahli": "أهلي جدة",
+    # إسبانيا
+    "Barcelona": "برشلونة", "Real Madrid": "ريال مدريد", "Espanyol": "إسبانيول",
+    "Valencia": "فالنسيا", "Levante": "ليفانتي", "Osasuna": "أوساسونا",
+    "Real Sociedad": "ريال سوسيداد", "Rayo Vallecano": "رايو فايكانو",
+    "Atletico Madrid": "أتلتيكو مدريد", "Athletic Club": "أتلتيك بلباو",
+    "Sevilla": "إشبيلية", "Real Betis": "ريال بيتيس", "Villarreal": "فياريال",
+    "Girona": "جيرونا", "Celta Vigo": "سيلتا فيجو", "Getafe": "خيتافي",
+    "Mallorca": "مايوركا", "Alaves": "ألافيس", "Elche": "إلتشي",
+    # إيطاليا
+    "Roma": "روما", "Milan": "ميلان", "Monza": "مونزا", "Torino": "تورينو",
+    "Fiorentina": "فيورنتينا", "Lazio": "لاتسيو", "Cagliari": "كالياري",
+    "Genoa": "جنوى", "Venezia": "فينيسيا", "Frosinone": "فروزينوني",
+    "Inter": "إنتر", "Juventus": "يوفنتوس", "Napoli": "نابولي", "Atalanta": "أتالانتا",
+    "Bologna": "بولونيا", "Udinese": "أودينيزي", "Lecce": "ليتشي",
+    # فرنسا
+    "Monaco": "موناكو", "Nice": "نيس", "Lorient": "لوريان", "Auxerre": "أوكسير",
+    "Toulouse": "تولوز", "Angers": "أنجيه", "Troyes": "تروا", "Rennes": "ستاد رين",
+    "Brest": "ستاد بريست", "Marseille": "أولمبيك مارسيليا", "Lyon": "ليون",
+    "Lille": "ليل", "Paris Saint Germain": "باريس سان جيرمان", "Strasbourg": "ستراسبورج",
+    # البرتغال
+    "Santa Clara": "سانتا كلارا", "Sporting CP": "سبورتنج لشبونة", "Benfica": "بنفيكا",
+    "Porto": "بورتو", "Braga": "براجا",
+    # الإمارات
+    "Al-Wasl": "الوصل", "Al-Ain": "العين", "Ajman": "عجمان", "Al-Dhafra": "الظفرة",
+    "United FC": "يونايتد إف سي", "Shabab Al-Ahli": "شباب الأهلي",
 }
 
-SPORT_WORDS = ("كور", "مبار", "دوري", "لاعب", "منتخب", "هدف", "ملعب", "فريق",
-               "مدرب", "انتقال", "بطول", "ديربي", "شوط", "تصفيات", "أولمبي",
-               "ريال", "برشلون", "ليفربول", "الأهلي", "الزمالك", "ميسي", "رونالدو")
+TEAMS.update({
+    # أسماء تانية ظهرت في ردود الـAPI
+    "AC Milan": "ميلان", "AS Roma": "روما", "Inter Milan": "إنتر",
+    "Paris Saint-Germain": "باريس سان جيرمان", "PSG": "باريس سان جيرمان",
+    "Estac Troyes": "تروا", "Stade Brestois 29": "ستاد بريست",
+    "Sporting Lisbon": "سبورتنج لشبونة", "Sporting CP": "سبورتنج لشبونة",
+    "National Bank of Egypt": "البنك الأهلي", "Al Mokawloon": "المقاولون العرب",
+    "Al Ahly SC": "الأهلي", "Zamalek SC": "الزمالك",
+    "Al Khaleej Saihat": "الخليج", "Al Khaleej": "الخليج",
+    "Al Nasr": "النصر", "Al Nassr FC": "النصر",
+    "Al-Faisaly FC": "الفيصلي", "Al Faisaly": "الفيصلي",
+    "Al-Qadisiyah FC": "القادسية", "Al Qadsiah": "القادسية",
+    "Al-Wasl FC": "الوصل", "Al Wasl": "الوصل",
+    "Dubai United": "يونايتد إف سي", "United FC": "يونايتد إف سي",
+    "Al Ain": "العين", "Ajman": "عجمان", "Al Dhafra": "الظفرة",
+    "Shabab Al Ahli": "شباب الأهلي",
+    "Al Taawon": "التعاون", "Al Kholood": "الخلود", "Al Hazm": "الحزم",
+    "Al Ettifaq": "الاتفاق", "Al Fateh": "الفتح", "Al Riyadh": "الرياض",
+    "Al Shabab": "الشباب", "Al Fayha": "الفيحاء", "Al Okhdood": "الأخدود",
+    "Al Najma": "النجمة", "Al Diriyah": "الدرعية", "Al Raed": "الرائد",
+    "Al Wehda": "الوحدة", "Damac": "ضمك", "Al Ittihad": "الاتحاد",
+    "Al Hilal": "الهلال", "Al Ahli": "أهلي جدة", "Al Ahli Jeddah": "أهلي جدة",
+})
+
+
+SPORT_RE = re.compile(
+    r"(?<![\u0621-\u064A])(?:مباراة|مباريات|الدوري|دوري|فريق|لاعب|لاعبين|منتخب|كأس|ملعب|"
+    r"مدرب|انتقال|انتقالات|ديربي|هدف|أهداف|برشلونة|ريال مدريد|ليفربول|الأهلي|الزمالك|"
+    r"ميسي|رونالدو|مونديال|تصفيات|الكونفدرالية|أبطال إفريقيا)(?![\u0621-\u064A])"
+)
 
 
 def get(url, headers=None, timeout=25):
@@ -98,12 +175,18 @@ def now_label():
     return f"{AR_DAYS[d.weekday()]} {d.day} {AR_MONTHS[d.month - 1]} {d.year} · {h}:{d.minute:02d} {'ص' if d.hour < 12 else 'م'}"
 
 
+def _team_key(name):
+    return re.sub(r"[^a-z0-9]", "", str(name or "").lower())
+
+
+TEAMS_NORM = {_team_key(k): v for k, v in TEAMS.items()}
+
+
 def ar(team):
-    return TEAMS.get(team, team)
+    return TEAMS.get(team) or TEAMS_NORM.get(_team_key(team)) or team
 
 
 def group_matches(rows):
-    """rows: [(competition, match_dict)] → groups جاهزة للعرض"""
     order, buckets = [], {}
     for comp, m in rows:
         if comp not in buckets:
@@ -113,71 +196,96 @@ def group_matches(rows):
     return [{"competition": c, "matches": buckets[c]} for c in order]
 
 
+def competition_for(it):
+    league = it.get("league") or {}
+    name = (league.get("name") or "").strip()
+    country = (league.get("country") or "").strip()
+    return LEAGUES_NORM.get((_norm_key(country), _norm_key(name))) or LEAGUES_BY_NAME.get(_norm_key(name))
+
+
+def to_match(it):
+    fixture = it.get("fixture") or {}
+    status_obj = fixture.get("status") or {}
+    st = status_obj.get("short", "NS")
+    if st in ("FT", "AET", "PEN"):
+        status, badge = "ft", "انتهت"
+    elif st in ("1H", "2H", "HT", "ET", "P", "BT", "LIVE"):
+        elapsed = status_obj.get("elapsed")
+        status, badge = "live", (f"{elapsed}′" if elapsed else "مباشر")
+    else:
+        status, badge = "ns", ""
+    goals = it.get("goals") or {}
+    return {
+        "home": ar(((it.get("teams") or {}).get("home") or {}).get("name", "")),
+        "away": ar(((it.get("teams") or {}).get("away") or {}).get("name", "")),
+        "time": (fixture.get("date") or "")[11:16],
+        "status": status,
+        "sh": goals.get("home"),
+        "sa": goals.get("away"),
+        "badge": badge,
+    }
+
+
 # ---------------- API-Football ----------------
-def fetch_apifootball(key, season):
+def fetch_apifootball(key):
     base = "https://v3.football.api-sports.io"
     hdr = {"x-apisports-key": key}
     today = dt.datetime.now(TZ).date()
 
     def fixtures(date):
-        data = json.loads(get(f"{base}/fixtures?date={date}&timezone=Africa/Cairo", hdr))
-        return data.get("response", [])
-
-    def to_match(it):
-        st = ((it.get("fixture") or {}).get("status") or {}).get("short", "NS")
-        if st in ("FT", "AET", "PEN"):
-            status, badge = "ft", "انتهت"
-        elif st in ("1H", "2H", "HT", "ET", "P", "BT", "LIVE"):
-            status, badge = "live", f'{(it.get("fixture") or {}).get("status", {}).get("elapsed", "")}′'
-        else:
-            status, badge = "ns", ""
-        g = it.get("goals") or {}
-        return {
-            "home": ar(((it.get("teams") or {}).get("home") or {}).get("name", "")),
-            "away": ar(((it.get("teams") or {}).get("away") or {}).get("name", "")),
-            "time": (((it.get("fixture") or {}).get("date") or "")[11:16]),
-            "status": status,
-            "sh": g.get("home"),
-            "sa": g.get("away"),
-            "badge": badge,
-        }
+        try:
+            data = json.loads(get(f"{base}/fixtures?date={date}&timezone=Africa/Cairo", hdr))
+        except urllib.error.HTTPError as exc:
+            print(f"  ! fixtures {date}: HTTP {exc.code}", file=sys.stderr)
+            return []
+        if data.get("errors"):
+            print(f"  ! fixtures {date}: {data['errors']}", file=sys.stderr)
+        return data.get("response") or []
 
     def collect(items):
         out = []
         for it in items:
-            league = it.get("league") or {}
-            lg = (league.get("name") or "").strip()
-            country = (league.get("country") or "").strip()
-            comp = LEAGUES_NORM.get((_norm_key(country), _norm_key(lg))) or LEAGUES_BY_NAME.get(_norm_key(lg))
-            if not comp:
-                continue
-            out.append((comp, to_match(it)))
+            comp = competition_for(it)
+            if comp:
+                out.append((comp, to_match(it)))
         return out
 
     today_rows = collect(fixtures(today.isoformat()))
     tomorrow_rows = collect(fixtures((today + dt.timedelta(days=1)).isoformat()))
+    results_days = []
+    for offset in (-1,):
+        rows = collect(fixtures((today + dt.timedelta(days=offset)).isoformat()))
+        if rows:
+            results_days.append({"label": day_label(offset), "groups": group_matches(rows)})
+    return today_rows, tomorrow_rows, results_days
 
-    def standings(league_id):
-        data = json.loads(get(f"{base}/standings?league={league_id}&season={season}", hdr))
+
+def fetch_apifootball_standings(key, season):
+    """الخطة المجانية مش بتسمح بالموسم الحالي؛ بترجع [] في الحالة دي."""
+    base = "https://v3.football.api-sports.io"
+    out = {}
+    for league_id in (233, 39):
+        try:
+            data = json.loads(get(f"{base}/standings?league={league_id}&season={season}", {"x-apisports-key": key}))
+        except urllib.error.HTTPError as exc:
+            print(f"  ! standings {league_id}: HTTP {exc.code}", file=sys.stderr)
+            continue
+        if data.get("errors"):
+            print(f"  ! standings {league_id}: {data['errors']}", file=sys.stderr)
+            continue
         try:
             table = data["response"][0]["league"]["standings"][0]
         except (KeyError, IndexError):
-            return []
-        rows = []
-        for r in table:
-            rows.append({
-                "pos": r.get("rank"), "team": ar(r.get("team", {}).get("name", "")),
-                "p": (r.get("all") or {}).get("played"),
-                "w": (r.get("all") or {}).get("win"),
-                "d": (r.get("all") or {}).get("draw"),
-                "l": (r.get("all") or {}).get("lose"),
-                "gf": (r.get("all") or {}).get("goals", {}).get("for"),
-                "ga": (r.get("all") or {}).get("goals", {}).get("against"),
-                "gd": r.get("goalsDiff"), "pts": r.get("points"),
-            })
-        return rows
-
-    return today_rows, tomorrow_rows, standings(233), standings(39)
+            continue
+        out[league_id] = [{
+            "pos": r.get("rank"), "team": ar((r.get("team") or {}).get("name", "")),
+            "p": (r.get("all") or {}).get("played"), "w": (r.get("all") or {}).get("win"),
+            "d": (r.get("all") or {}).get("draw"), "l": (r.get("all") or {}).get("lose"),
+            "gf": (r.get("all") or {}).get("goals", {}).get("for"),
+            "ga": (r.get("all") or {}).get("goals", {}).get("against"),
+            "gd": r.get("goalsDiff"), "pts": r.get("points"),
+        } for r in table]
+    return out
 
 
 # ---------------- TheSportsDB (مجاني، بيانات محدودة) ----------------
@@ -208,7 +316,7 @@ def fetch_thesportsdb(league_id=4829):
 
 
 # ---------------- أخبار من RSS ----------------
-def fetch_news(feeds):
+def fetch_news(feeds, limit=10):
     items = []
     for url, source in feeds:
         try:
@@ -220,15 +328,13 @@ def fetch_news(feeds):
             title = (it.findtext("title") or "").strip()
             if not title:
                 continue
-            if source == "الجزيرة" and not any(w in title for w in SPORT_WORDS):
+            if not SPORT_RE.search(title):
                 continue
             link = (it.findtext("link") or "").strip()
-            pub = (it.findtext("pubDate") or "").strip()
-            items.append({"title": title, "source": source, "url": link or url,
-                          "time": pub[17:22] if len(pub) > 22 else ""})
-            if len(items) >= 12:
-                break
-    return items[:12]
+            items.append({"title": title, "source": source, "url": link or url, "time": ""})
+            if len(items) >= limit:
+                return items
+    return items
 
 
 def main():
@@ -245,16 +351,32 @@ def main():
 
     if args.provider == "apifootball":
         key = os.environ.get("APIFOOTBALL_KEY", "").strip()
+        if not key and KEY_FILE.exists():
+            key = KEY_FILE.read_text(encoding="utf-8").strip()
         if not key:
-            sys.exit("محتاج APIFOOTBALL_KEY في البيئة (سجّل مجانًا على api-football.com، 100 طلب/يوم).")
-        today_rows, tomorrow_rows, eg_rows, epl_rows = fetch_apifootball(key, args.season)
-        snap["today"] = {"label": day_label(0), "groups": group_matches(today_rows)}
-        snap["tomorrow"] = {"label": day_label(1), "groups": group_matches(tomorrow_rows)}
-        if eg_rows:
-            snap["standings"][0]["rows"] = eg_rows
+            sys.exit("محتاج APIFOOTBALL_KEY في البيئة أو الملف /workspace/.secrets/apifootball.key")
+
+        today_rows, tomorrow_rows, results_days = fetch_apifootball(key)
+        if today_rows:
+            snap["today"] = {"label": day_label(0), "groups": group_matches(today_rows)}
+        if tomorrow_rows:
+            snap["tomorrow"] = {"label": day_label(1), "groups": group_matches(tomorrow_rows)}
+        if results_days:
+            archive_path = ROOT / "data" / "results-archive.json"
+            archive = []
+            if archive_path.exists():
+                try:
+                    archive = json.loads(archive_path.read_text(encoding="utf-8"))
+                except json.JSONDecodeError:
+                    archive = []
+            labels = {d["label"] for d in results_days}
+            snap["results"] = results_days + [d for d in archive if d.get("label") not in labels]
+        tables = fetch_apifootball_standings(key, args.season)
+        if tables.get(233):
+            snap["standings"][0]["rows"] = tables[233]
             snap["standings"][0]["meta"] = f"من API-Football · موسم {args.season}"
-        if epl_rows:
-            snap["standings"][1]["rows"] = epl_rows
+        if tables.get(39):
+            snap["standings"][1]["rows"] = tables[39]
             snap["standings"][1]["meta"] = f"من API-Football · موسم {args.season}"
     else:
         past, nxt, rows = fetch_thesportsdb()

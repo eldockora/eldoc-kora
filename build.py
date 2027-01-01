@@ -203,7 +203,7 @@ def build():
   </section>
 
   <section class="sec" id="results">
-    <div class="sec-h"><h2>آخر النتايج</h2><span>آخر 5 أيام</span></div>
+    <div class="sec-h"><h2>آخر النتايج</h2><span>آخر {len(snap.get("results", []))} أيام</span></div>
     {"".join(results)}
   </section>
 
