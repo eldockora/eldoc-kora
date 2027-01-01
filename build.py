@@ -164,6 +164,9 @@ def build_manifest(snap):
             {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
             {"src": "assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         ],
+        "screenshots": [
+            {"src": "assets/screenshots/mobile.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow"},
+        ],
         "shortcuts": [
             {"name": "مباريات النهاردة", "short_name": "النهاردة", "url": "./#today"},
             {"name": "الترتيب", "short_name": "الترتيب", "url": "./#standings"},
