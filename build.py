@@ -16,6 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 DATA = ROOT / "data" / "snapshot.json"
 OUT = ROOT / "index.html"
 FEED = ROOT / "feed.xml"
+MANIFEST = ROOT / "manifest.json"
+SHORT_NAME = "MS Kora"
 SITE_URL = "https://eldockora.github.io/eldoc-kora/"
 
 
@@ -139,6 +141,39 @@ def _rfc822(value, fallback, clamp_future=True):
     return email.utils.format_datetime(dt.datetime.now(dt.timezone.utc))
 
 
+def build_manifest(snap):
+    """manifest.json — بيتولد من snapshot.json عشان اسم الموقع يفضل مصدر واحد للحقيقة."""
+    meta = snap.get("meta", {})
+    doc = {
+        "name": meta.get("site") or "Mahmoud Sayed Kora",
+        "short_name": SHORT_NAME,
+        "description": meta.get("tagline") or "",
+        "lang": "ar",
+        "dir": "rtl",
+        "start_url": "./",
+        "scope": "./",
+        "id": "./",
+        "display": "standalone",
+        "display_override": ["standalone", "minimal-ui"],
+        "orientation": "portrait",
+        "background_color": "#070b12",
+        "theme_color": "#070b12",
+        "categories": ["sports", "news"],
+        "icons": [
+            {"src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+        "shortcuts": [
+            {"name": "مباريات النهاردة", "short_name": "النهاردة", "url": "./#today"},
+            {"name": "الترتيب", "short_name": "الترتيب", "url": "./#standings"},
+            {"name": "الأخبار", "short_name": "الأخبار", "url": "./#news"},
+        ],
+    }
+    MANIFEST.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return len(doc["icons"])
+
+
 def build_feed(snap):
     """feed.xml — نفس أخبار الصفحة، RSS 2.0 صالح، بيتولد مع كل build."""
     meta = snap.get("meta", {})
@@ -229,6 +264,13 @@ def build():
 <title>{esc(meta.get("site"))} — {esc(meta.get("tagline"))}</title>
 <meta name="description" content="{esc(meta.get("site"))}: مباريات النهاردة وبكرة، آخر النتايج، ترتيب الدوري المصري والإنجليزي، وآخر أخبار الكورة.">
 <meta name="theme-color" content="#070b12">
+<meta name="application-name" content="MS Kora">
+<meta name="apple-mobile-web-app-title" content="MS Kora">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Mahmoud Sayed Kora — آخر الأخبار" href="feed.xml">
 <meta property="og:title" content="{esc(meta.get("site"))}">
 <meta property="og:description" content="{esc(meta.get("tagline"))}">
@@ -300,6 +342,7 @@ def build():
 """
     OUT.write_text(doc, encoding="utf-8")
     n_feed = build_feed(snap)
+    build_manifest(snap)
     print(f"built {OUT} ({len(doc)} bytes) · matches today={n_today} live={n_live} · feed items={n_feed}")
 
 

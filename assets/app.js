@@ -224,3 +224,12 @@
   refreshLive();
   if (live.enabled && live.pollSeconds) setInterval(refreshLive, live.pollSeconds * 1000);
 })();
+
+/* PWA: تسجيل الـservice worker عشان التطبيق يفتح offline ويتثبت على الشاشة */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function (e) {
+      console.warn("[Mahmoud Sayed Kora] service worker مش اشتغل:", e && e.message);
+    });
+  });
+}

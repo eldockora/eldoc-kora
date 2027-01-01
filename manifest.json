@@ -1,0 +1,59 @@
+{
+  "name": "Mahmoud Sayed Kora",
+  "short_name": "MS Kora",
+  "description": "أخبار ونتايج الكورة المصرية والعالمية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "categories": [
+    "sports",
+    "news"
+  ],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "مباريات النهاردة",
+      "short_name": "النهاردة",
+      "url": "./#today"
+    },
+    {
+      "name": "الترتيب",
+      "short_name": "الترتيب",
+      "url": "./#standings"
+    },
+    {
+      "name": "الأخبار",
+      "short_name": "الأخبار",
+      "url": "./#news"
+    }
+  ]
+}
