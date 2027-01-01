@@ -46,6 +46,9 @@ EXTRA_ALIASES = {
     "Newcastle United": "نيوكاسل",
     "Leeds United": "ليدز يونايتد",
     "Ipswich Town": "إبسويتش تاون",
+    "Cleopatra": "سيراميكا كليوباترا",
+    "Pyramids": "بيراميدز",
+    "Ceramica": "سيراميكا كليوباترا",
 }
 TEAMS.update(EXTRA_ALIASES)
 
