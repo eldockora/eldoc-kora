@@ -47,7 +47,7 @@ def _norm_key(value):
     return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
 
 
-LEAGUES_NORM = {(_norm_key(c), _norm_key(l)): v for (c, l) in LEAGUES.items()}
+LEAGUES_NORM = {(_norm_key(c), _norm_key(l)): name for (c, l), name in LEAGUES.items()}
 # أسماء بطولات مميزة تكفي لوحدها لو البلد مش واضح في الرد
 LEAGUES_BY_NAME = {
     "egyptian premier league": "الدوري المصري",
