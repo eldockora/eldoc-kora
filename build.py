@@ -4,14 +4,19 @@
 التحديث: عدّل الملفات في data/ (أو خلي scripts/refresh.py يجيبها من الـAPI)
 وبعدين شغّل:  python3 build.py
 """
+import datetime as dt
+import email.utils
 import json
 import html
 import pathlib
 import sys
+from xml.sax.saxutils import escape as xml_escape
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DATA = ROOT / "data" / "snapshot.json"
 OUT = ROOT / "index.html"
+FEED = ROOT / "feed.xml"
+SITE_URL = "https://eldockora.github.io/eldoc-kora/"
 
 
 def esc(value):
@@ -116,6 +121,66 @@ def news_html(news):
     return f'<ul class="news">{"".join(items)}</ul>'
 
 
+def _rfc822(value, fallback, clamp_future=True):
+    """تاريخ RFC 822 (اللي RSS بيطلبه) من ISO، ولو فاضي نستخدم وقت آخر تحديث."""
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=2)))
+    for raw in (value, fallback):
+        if not raw:
+            continue
+        try:
+            d = dt.datetime.fromisoformat(str(raw))
+        except ValueError:
+            continue
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=dt.timezone(dt.timedelta(hours=2)))
+        if clamp_future and d > now:  # بعض المصادر بتبعت تاريخ في المستقبل
+            d = now
+        return email.utils.format_datetime(d)
+    return email.utils.format_datetime(dt.datetime.now(dt.timezone.utc))
+
+
+def build_feed(snap):
+    """feed.xml — نفس أخبار الصفحة، RSS 2.0 صالح، بيتولد مع كل build."""
+    meta = snap.get("meta", {})
+    news = snap.get("news", {})
+    stamp = meta.get("updated_at", "")
+    ordered = sorted(news.get("items", []), key=lambda n: n.get("date") or stamp, reverse=True)
+    items = []
+    for n in ordered:
+        link = (n.get("url") or "").strip()
+        if not link:
+            continue
+        title = (n.get("title") or "").strip()
+        summary = (n.get("summary") or "").strip() or title
+        items.append(
+            "    <item>\n"
+            f"      <title>{xml_escape(title)}</title>\n"
+            f"      <link>{xml_escape(link)}</link>\n"
+            f'      <guid isPermaLink="true">{xml_escape(link)}</guid>\n'
+            f"      <pubDate>{_rfc822(n.get('date'), stamp)}</pubDate>\n"
+            f"      <category>{xml_escape(n.get('source') or '')}</category>\n"
+            f"      <description>{xml_escape(summary)}</description>\n"
+            "    </item>"
+        )
+    doc = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        "  <channel>\n"
+        f"    <title>{xml_escape(meta.get('site') or 'Mahmoud Sayed Kora')}</title>\n"
+        f"    <link>{SITE_URL}</link>\n"
+        f'    <atom:link href="{SITE_URL}feed.xml" rel="self" type="application/rss+xml"/>\n'
+        f"    <description>{xml_escape(meta.get('tagline') or '')}</description>\n"
+        "    <language>ar</language>\n"
+        f"    <lastBuildDate>{_rfc822(stamp, '')}</lastBuildDate>\n"
+        f"    <generator>build.py</generator>\n"
+        + ("\n".join(items) + "\n" if items else "")
+        + "  </channel>\n"
+        "</rss>\n"
+    )
+    FEED.write_text(doc, encoding="utf-8")
+    return len(items)
+
+
 def build():
     snap = json.loads(DATA.read_text(encoding="utf-8"))
     meta = snap.get("meta", {})
@@ -164,6 +229,7 @@ def build():
 <title>{esc(meta.get("site"))} — {esc(meta.get("tagline"))}</title>
 <meta name="description" content="{esc(meta.get("site"))}: مباريات النهاردة وبكرة، آخر النتايج، ترتيب الدوري المصري والإنجليزي، وآخر أخبار الكورة.">
 <meta name="theme-color" content="#070b12">
+<link rel="alternate" type="application/rss+xml" title="Mahmoud Sayed Kora — آخر الأخبار" href="feed.xml">
 <meta property="og:title" content="{esc(meta.get("site"))}">
 <meta property="og:description" content="{esc(meta.get("tagline"))}">
 <meta property="og:type" content="website">
@@ -233,7 +299,8 @@ def build():
 </html>
 """
     OUT.write_text(doc, encoding="utf-8")
-    print(f"built {OUT} ({len(doc)} bytes) · matches today={n_today} live={n_live}")
+    n_feed = build_feed(snap)
+    print(f"built {OUT} ({len(doc)} bytes) · matches today={n_today} live={n_live} · feed items={n_feed}")
 
 
 if __name__ == "__main__":

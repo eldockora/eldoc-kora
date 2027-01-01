@@ -15,6 +15,8 @@
 """
 import argparse
 import datetime as dt
+import email.utils
+import html as htmlmod
 import json
 import os
 import pathlib
@@ -335,6 +337,33 @@ def fetch_thesportsdb(league_id=4829):
 
 
 # ---------------- أخبار من RSS ----------------
+def rss_date(item):
+    """تاريخ الخبر من الـRSS بصيغة ISO، وفاضي لو مش موجود."""
+    raw = (item.findtext("pubDate") or "").strip()
+    if not raw:
+        return ""
+    try:
+        d = email.utils.parsedate_to_datetime(raw)
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=dt.timezone.utc)
+        return d.astimezone(TZ).isoformat(timespec="seconds")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def rss_summary(item, title, limit=220):
+    """وصف مختصر من غير HTML، وبنقطعه عند آخر كلمة كاملة."""
+    raw = item.findtext("description") or ""
+    txt = htmlmod.unescape(re.sub(r"<[^>]+>", " ", raw))
+    txt = re.sub(r"\s+", " ", txt).strip()
+    if not txt or txt.startswith(title[:20]):
+        txt = txt or ""
+    if len(txt) > limit:
+        cut = txt[:limit].rsplit(" ", 1)[0]
+        txt = cut + "…"
+    return txt
+
+
 def fetch_news(feeds, limit=10):
     """feeds = [(url, اسم المصدر, فلتر إجباري أو None)].
 
@@ -377,7 +406,8 @@ def fetch_news(feeds, limit=10):
             per_source[source] = per_source.get(source, 0) + 1
             link = (it.findtext("link") or "").strip()
             picked.append(((0 if EGY_RE.search(title) else 1, pos),
-                           {"title": title, "source": source, "url": link or url, "time": ""}))
+                           {"title": title, "source": source, "url": link or url,
+                            "time": "", "date": rss_date(it), "summary": rss_summary(it, title)}))
     picked.sort(key=lambda t: t[0])
     return [item for _, item in picked[:limit]]
 
