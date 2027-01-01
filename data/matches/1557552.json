@@ -1,0 +1,382 @@
+{
+  "complete": true,
+  "attempts": 1,
+  "id": 1557552,
+  "league": "الدوري الإنجليزي",
+  "league_raw": "Premier League",
+  "date": "2027-01-01T22:00:00+02:00",
+  "time": "22:00",
+  "venue": "Elland Road",
+  "city": "Leeds",
+  "referee": "Farai Hallam",
+  "status": "ft",
+  "status_short": "FT",
+  "elapsed": 90,
+  "home": {
+    "name": "ليدز يونايتد",
+    "name_en": "Leeds",
+    "id": 63
+  },
+  "away": {
+    "name": "إيفرتون",
+    "name_en": "Everton",
+    "id": 45
+  },
+  "goals": {
+    "home": 3,
+    "away": 1
+  },
+  "events": [
+    {
+      "kind": "goal",
+      "minute": 9,
+      "extra": null,
+      "side": "home",
+      "player": "Noah Okafor",
+      "assist": "Dominic Calvert-Lewin",
+      "detail": "Normal Goal"
+    },
+    {
+      "kind": "goal",
+      "minute": 24,
+      "extra": null,
+      "side": "home",
+      "player": "Sean Longstaff",
+      "assist": "Ao Tanaka",
+      "detail": "Normal Goal"
+    },
+    {
+      "kind": "goal",
+      "minute": 45,
+      "extra": null,
+      "side": "home",
+      "player": "Dominic Calvert-Lewin",
+      "assist": "",
+      "detail": "Normal Goal"
+    },
+    {
+      "kind": "card",
+      "minute": 46,
+      "extra": null,
+      "side": "away",
+      "player": "Vitaliy Mykolenko",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 76,
+      "extra": null,
+      "side": "home",
+      "player": "Jayden Bogle",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "goal",
+      "minute": 80,
+      "extra": null,
+      "side": "away",
+      "player": "Charly Alcaraz",
+      "assist": "",
+      "detail": "Normal Goal"
+    },
+    {
+      "kind": "card",
+      "minute": 88,
+      "extra": null,
+      "side": "away",
+      "player": "Harrison Armstrong",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 90,
+      "extra": null,
+      "side": "away",
+      "player": "James Garner",
+      "detail": "Yellow Card"
+    }
+  ],
+  "stats": [
+    {
+      "label": "الاستحواذ",
+      "home": "55%",
+      "away": "45%"
+    },
+    {
+      "label": "التسديدات",
+      "home": 14,
+      "away": 9
+    },
+    {
+      "label": "على المرمى",
+      "home": 6,
+      "away": 2
+    },
+    {
+      "label": "خارج المرمى",
+      "home": 5,
+      "away": 5
+    },
+    {
+      "label": "من داخل المنطقة",
+      "home": 11,
+      "away": 5
+    },
+    {
+      "label": "من خارج المنطقة",
+      "home": 3,
+      "away": 4
+    },
+    {
+      "label": "تسديدات متصدية",
+      "home": 3,
+      "away": 2
+    },
+    {
+      "label": "الركنيات",
+      "home": 9,
+      "away": 1
+    },
+    {
+      "label": "الأخطاء",
+      "home": 8,
+      "away": 7
+    },
+    {
+      "label": "كروت صفراء",
+      "home": 1,
+      "away": 3
+    },
+    {
+      "label": "كروت حمراء",
+      "home": 0,
+      "away": 0
+    },
+    {
+      "label": "التمريرات",
+      "home": 465,
+      "away": 391
+    },
+    {
+      "label": "تمريرات دقيقة",
+      "home": 392,
+      "away": 302
+    },
+    {
+      "label": "التسلل",
+      "home": 2,
+      "away": 4
+    },
+    {
+      "label": "تصديات",
+      "home": 1,
+      "away": 3
+    },
+    {
+      "label": "ضربات حرة",
+      "home": 7,
+      "away": 8
+    }
+  ],
+  "lineups": {
+    "home": {
+      "formation": "3-4-2-1",
+      "coach": "D. Farke",
+      "start": [
+        {
+          "num": 1,
+          "name": "J. Trafford",
+          "pos": "حراسة"
+        },
+        {
+          "num": 24,
+          "name": "J. Justin",
+          "pos": "دفاع"
+        },
+        {
+          "num": 30,
+          "name": "N. Elvedi",
+          "pos": "دفاع"
+        },
+        {
+          "num": 5,
+          "name": "T. Muharemović",
+          "pos": "دفاع"
+        },
+        {
+          "num": 2,
+          "name": "J. Bogle",
+          "pos": "وسط"
+        },
+        {
+          "num": 4,
+          "name": "E. Ampadu",
+          "pos": "وسط"
+        },
+        {
+          "num": 22,
+          "name": "A. Tanaka",
+          "pos": "وسط"
+        },
+        {
+          "num": 3,
+          "name": "G. Gudmundsson",
+          "pos": "وسط"
+        },
+        {
+          "num": 8,
+          "name": "S. Longstaff",
+          "pos": "وسط"
+        },
+        {
+          "num": 19,
+          "name": "N. Okafor",
+          "pos": "وسط"
+        },
+        {
+          "num": 9,
+          "name": "D. Calvert-Lewin",
+          "pos": "هجوم"
+        }
+      ],
+      "subs": [
+        {
+          "num": 44,
+          "name": "I. Gruev"
+        },
+        {
+          "num": 10,
+          "name": "H. Wilson"
+        },
+        {
+          "num": 7,
+          "name": "D. James"
+        },
+        {
+          "num": 16,
+          "name": "M. Zetterer"
+        },
+        {
+          "num": 15,
+          "name": "J. Bijol"
+        },
+        {
+          "num": 26,
+          "name": "M. Bard"
+        },
+        {
+          "num": 6,
+          "name": "J. Rodon"
+        },
+        {
+          "num": 18,
+          "name": "A. Stach"
+        },
+        {
+          "num": 14,
+          "name": "L. Nmecha"
+        }
+      ]
+    },
+    "away": {
+      "formation": "4-2-3-1",
+      "coach": "D. Moyes",
+      "start": [
+        {
+          "num": 1,
+          "name": "J. Pickford",
+          "pos": "حراسة"
+        },
+        {
+          "num": 15,
+          "name": "J. O'Brien",
+          "pos": "دفاع"
+        },
+        {
+          "num": 6,
+          "name": "J. Tarkowski",
+          "pos": "دفاع"
+        },
+        {
+          "num": 4,
+          "name": "J. Branthwaite",
+          "pos": "دفاع"
+        },
+        {
+          "num": 16,
+          "name": "V. Mykolenko",
+          "pos": "دفاع"
+        },
+        {
+          "num": 45,
+          "name": "H. Armstrong",
+          "pos": "وسط"
+        },
+        {
+          "num": 37,
+          "name": "J. Garner",
+          "pos": "وسط"
+        },
+        {
+          "num": 34,
+          "name": "M. Röhl",
+          "pos": "وسط"
+        },
+        {
+          "num": 8,
+          "name": "K. Dewsbury-Hall",
+          "pos": "وسط"
+        },
+        {
+          "num": 24,
+          "name": "C. Alcaraz",
+          "pos": "وسط"
+        },
+        {
+          "num": 22,
+          "name": "B. Johnson",
+          "pos": "هجوم"
+        }
+      ],
+      "subs": [
+        {
+          "num": 2,
+          "name": "A. Maitland-Niles"
+        },
+        {
+          "num": 5,
+          "name": "M. Keane"
+        },
+        {
+          "num": 10,
+          "name": "J. Grealish"
+        },
+        {
+          "num": 20,
+          "name": "T. Dibling"
+        },
+        {
+          "num": 11,
+          "name": "T. Barry"
+        },
+        {
+          "num": 19,
+          "name": "Tyrique George"
+        },
+        {
+          "num": 58,
+          "name": "B. Graham"
+        },
+        {
+          "num": 12,
+          "name": "M. Travers"
+        },
+        {
+          "num": 31,
+          "name": "T. King"
+        }
+      ]
+    }
+  },
+  "fetched_at": "2027-01-02T01:56:05+02:00"
+}

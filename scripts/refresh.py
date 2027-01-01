@@ -22,6 +22,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -237,6 +238,7 @@ def to_match(it):
         status, badge = "ns", ""
     goals = it.get("goals") or {}
     return {
+        "id": fixture.get("id"),
         "home": ar(((it.get("teams") or {}).get("home") or {}).get("name", "")),
         "away": ar(((it.get("teams") or {}).get("away") or {}).get("name", "")),
         "time": (fixture.get("date") or "")[11:16],
@@ -271,14 +273,17 @@ def fetch_apifootball(key):
                 out.append((comp, to_match(it)))
         return out
 
-    today_rows = collect(fixtures(today.isoformat()))
+    today_raw = fixtures(today.isoformat())
+    today_rows = collect(today_raw)
     tomorrow_rows = collect(fixtures((today + dt.timedelta(days=1)).isoformat()))
-    results_days = []
+    results_days, past_raw = [], []
     for offset in (-1,):
-        rows = collect(fixtures((today + dt.timedelta(days=offset)).isoformat()))
+        raw = fixtures((today + dt.timedelta(days=offset)).isoformat())
+        rows = collect(raw)
         if rows:
             results_days.append({"label": day_label(offset), "groups": group_matches(rows)})
-    return today_rows, tomorrow_rows, results_days
+            past_raw.extend(raw)
+    return today_rows, tomorrow_rows, results_days, today_raw, past_raw
 
 
 def fetch_apifootball_standings(key, season):
@@ -334,6 +339,264 @@ def fetch_thesportsdb(league_id=4829):
         "pts": int(t.get("intPoints") or 0),
     } for t in table]
     return [("الدوري المصري", to_match(e)) for e in past], [("الدوري المصري", to_match(e)) for e in nxt], rows
+
+
+
+# ---------------- تفاصيل الماتش: إحصائيات + تشكيلات + أحداث ----------------
+# اتأكدنا إن الخطة المجانية بتسمح بـ fixtures/statistics و fixtures/lineups
+# و fixtures/events (رجّعت بيانات حقيقية، مش رسالة خطة).
+MATCH_DIR = ROOT / "data" / "matches"
+DETAIL_CALL_FLOOR = 25   # منقفش قبل ما نخلص رصيد اليوم
+MAX_DETAIL_MATCHES = 10  # أقصى عدد ماتشات جديدة في التشغيلة الواحدة
+
+STAT_LABELS = {
+    "Ball Possession": "الاستحواذ",
+    "Total Shots": "التسديدات",
+    "Shots on Goal": "على المرمى",
+    "Shots off Goal": "خارج المرمى",
+    "Shots insidebox": "من داخل المنطقة",
+    "Shots outsidebox": "من خارج المنطقة",
+    "Blocked Shots": "تسديدات متصدية",
+    "Corner Kicks": "الركنيات",
+    "Fouls": "الأخطاء",
+    "Yellow Cards": "كروت صفراء",
+    "Red Cards": "كروت حمراء",
+    "Total passes": "التمريرات",
+    "Passes accurate": "تمريرات دقيقة",
+    "Passes %": "دقة التمرير",
+    "Offsides": "التسلل",
+    "Goalkeeper Saves": "تصديات",
+    "Free Kicks": "ضربات حرة",
+    "Goal Kicks": "ضربات مرمى",
+    "Throw-ins": "رميات تماس",
+}
+POS_AR = {"G": "حراسة", "D": "دفاع", "M": "وسط", "F": "هجوم"}
+
+
+def _nm(value):
+    """أسماء اللاعبين بتيجي من الـAPI بـHTML entities (O&apos;Brien) — بنفكها."""
+    return htmlmod.unescape(str(value or "")).strip()
+FINAL_STATUS = ("FT", "AET", "PEN")
+
+
+_last_call = {"t": 0.0}
+
+
+def api_json(url, key, budget, min_gap=6.5, retry_429=True):
+    """نداء API-Football مع تتبع الرصيد وتهدئة بين النداءات.
+
+    الخطة المجانية بتسمح بـ10 طلبات في الدقيقة، فبنسيب فاصل 6.5 ثانية.
+    """
+    name = url.split("/")[-1].split("?")[0]
+    for attempt in (0, 1):
+        gap = min_gap - (time.monotonic() - _last_call["t"])
+        if gap > 0:
+            time.sleep(gap)
+        req = urllib.request.Request(url, headers={"x-apisports-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=25) as r:
+                remaining = r.headers.get("x-ratelimit-requests-remaining")
+                if remaining is not None:
+                    budget["remaining"] = int(remaining)
+                budget["errors"] = 0
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except urllib.error.HTTPError as exc:
+            print(f"  ! {name}: HTTP {exc.code}", file=sys.stderr)
+            if exc.code == 429 and retry_429 and attempt == 0:
+                time.sleep(25)
+                continue
+            budget["errors"] = budget.get("errors", 0) + 1
+        except Exception as exc:  # noqa: BLE001
+            print(f"  ! {name}: {exc}", file=sys.stderr)
+            budget["errors"] = budget.get("errors", 0) + 1
+        finally:
+            _last_call["t"] = time.monotonic()
+        break
+    return {}
+
+
+def _budget_ok(budget):
+    return budget.get("remaining") is None or budget["remaining"] > DETAIL_CALL_FLOOR
+
+
+def _stat_rows(home_stats, away_stats):
+    """دُمج الإحصائيات في صفوف مقارنة واحدة (نفس الترتيب للفريقين)."""
+    def to_map(entry):
+        out = {}
+        for st in (entry or {}).get("statistics", []):
+            v = st.get("value")
+            out[st.get("type")] = v
+        return out
+
+    hm, am = to_map(home_stats), to_map(away_stats)
+    keys = [k for k in STAT_LABELS if k in hm or k in am]
+    rows = []
+    for k in keys:
+        hv, av = hm.get(k), am.get(k)
+        if hv is None and av is None:
+            continue
+        rows.append({"label": STAT_LABELS[k], "home": hv, "away": av})
+    return rows
+
+
+def _lineup_side(entry):
+    if not entry:
+        return None
+    players = []
+    for p in entry.get("startXI") or []:
+        pl = p.get("player") or {}
+        players.append({
+            "num": pl.get("number"),
+            "name": _nm(pl.get("name")),
+            "pos": POS_AR.get(pl.get("pos"), pl.get("pos") or ""),
+        })
+    subs = []
+    for p in entry.get("substitutes") or []:
+        pl = p.get("player") or {}
+        subs.append({"num": pl.get("number"), "name": _nm(pl.get("name"))})
+    return {
+        "formation": entry.get("formation"),
+        "coach": _nm((entry.get("coach") or {}).get("name")),
+        "start": players,
+        "subs": subs,
+    }
+
+
+def build_match_detail(it, key, budget):
+    base = "https://v3.football.api-sports.io"
+    fid = it["fixture"]["id"]
+    home, away = it["teams"]["home"], it["teams"]["away"]
+    st_obj = it["fixture"]["status"]
+    st = st_obj.get("short", "NS")
+
+    stats = api_json(f"{base}/fixtures/statistics?fixture={fid}", key, budget)
+    lineups = api_json(f"{base}/fixtures/lineups?fixture={fid}", key, budget)
+    events = api_json(f"{base}/fixtures/events?fixture={fid}", key, budget)
+
+    stat_rows = []
+    if len(stats.get("response") or []) == 2:
+        stat_rows = _stat_rows(stats["response"][0], stats["response"][1])
+
+    lineup = {"home": None, "away": None}
+    for entry in lineups.get("response") or []:
+        side = "home" if (entry.get("team") or {}).get("id") == home.get("id") else "away"
+        lineup[side] = _lineup_side(entry)
+
+    evs = []
+    for e in events.get("response") or []:
+        t = e.get("type")
+        d = e.get("detail") or ""
+        tm = (e.get("team") or {}).get("id")
+        side = "home" if tm == home.get("id") else "away"
+        minute = (e.get("time") or {}).get("elapsed")
+        extra = (e.get("time") or {}).get("extra")
+        if t == "Goal":
+            evs.append({
+                "kind": "goal",
+                "minute": minute,
+                "extra": extra,
+                "side": side,
+                "player": _nm((e.get("player") or {}).get("name")),
+                "assist": _nm((e.get("assist") or {}).get("name")),
+                "detail": d,
+            })
+        elif t == "Card":
+            evs.append({
+                "kind": "card",
+                "minute": minute,
+                "extra": extra,
+                "side": side,
+                "player": _nm((e.get("player") or {}).get("name")),
+                "detail": d,
+            })
+
+    if st in FINAL_STATUS:
+        status = "ft"
+    elif st in ("1H", "2H", "HT", "ET", "P", "BT", "LIVE"):
+        status = "live"
+    else:
+        status = "ns"
+
+    goals = it.get("goals") or {}
+    complete = bool(stat_rows) or bool(lineup["home"] or lineup["away"])
+    return {
+        "complete": complete,
+        "attempts": 1,
+        "id": fid,
+        "league": competition_for(it) or (it.get("league") or {}).get("name") or "",
+        "league_raw": (it.get("league") or {}).get("name") or "",
+        "date": it["fixture"].get("date"),
+        "time": (it["fixture"].get("date") or "")[11:16],
+        "venue": ((it["fixture"].get("venue") or {}).get("name") or ""),
+        "city": ((it["fixture"].get("venue") or {}).get("city") or ""),
+        "referee": it["fixture"].get("referee") or "",
+        "status": status,
+        "status_short": st,
+        "elapsed": st_obj.get("elapsed"),
+        "home": {"name": ar(home.get("name", "")), "name_en": home.get("name", ""), "id": home.get("id")},
+        "away": {"name": ar(away.get("name", "")), "name_en": away.get("name", ""), "id": away.get("id")},
+        "goals": {"home": goals.get("home"), "away": goals.get("away")},
+        "events": evs,
+        "stats": stat_rows,
+        "lineups": lineup,
+        "fetched_at": dt.datetime.now(TZ).isoformat(timespec="seconds"),
+    }
+
+
+def sync_match_details(key, raw_items, allowed_ids=None):
+    """بيجيب تفاصيل كل ماتش مرة واحدة بس، واللايف بيتحدث كل تشغيلة.
+
+    allowed_ids: الماتشات اللي بتظهر على الموقع فعلاً — مش بنصرف طلبات على غيرها.
+    """
+    MATCH_DIR.mkdir(parents=True, exist_ok=True)
+    budget = {"remaining": None}
+    todo = []
+    for it in raw_items:
+        fx = it.get("fixture") or {}
+        st = (fx.get("status") or {}).get("short", "NS")
+        if st in ("NS", "TBD", "PST", "CANC", "ABD", "AWD", "WO", "SUSP", "INT"):
+            continue
+        fid = fx.get("id")
+        if not fid:
+            continue
+        if allowed_ids is not None and fid not in allowed_ids:
+            continue
+        path = MATCH_DIR / f"{fid}.json"
+        if path.exists():
+            try:
+                cached = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                cached = {}
+            if cached.get("status") == "ft" and cached.get("complete"):
+                continue   # المنتهي الكامل بيتجاب مرة واحدة وخلاص
+            if int(cached.get("attempts") or 0) >= 3:
+                continue   # جرّبنا 3 مرات ومفيش بيانات — مش بنحرق رصيد
+        todo.append(it)
+
+    # المنتهي الأول، وبعده اللايف
+    todo.sort(key=lambda it: 0 if (it["fixture"]["status"]["short"] in FINAL_STATUS) else 1)
+    done = 0
+    for it in todo[:MAX_DETAIL_MATCHES]:
+        if not _budget_ok(budget):
+            print("  ! وقفت جلب التفاصيل: رصيد طلبات اليوم قرب يخلص", file=sys.stderr)
+            break
+        fid = it["fixture"]["id"]
+        prev_attempts = 0
+        path = MATCH_DIR / f"{fid}.json"
+        if path.exists():
+            try:
+                prev_attempts = int(json.loads(path.read_text(encoding="utf-8")).get("attempts") or 0)
+            except Exception:  # noqa: BLE001
+                prev_attempts = 0
+        detail = build_match_detail(it, key, budget)
+        detail["attempts"] = prev_attempts + 1
+        (MATCH_DIR / f"{fid}.json").write_text(
+            json.dumps(detail, ensure_ascii=False, indent=2), encoding="utf-8")
+        done += 1
+        print(f"  · تفاصيل الماتش {fid}: {detail['status']} · إحصائيات {len(detail['stats'])} · أحداث {len(detail['events'])}")
+    if budget.get("remaining") is not None:
+        print(f"  · رصيد API-Football المتبقي: {budget['remaining']}")
+    return done
 
 
 # ---------------- أخبار من RSS ----------------
@@ -431,11 +694,18 @@ def main():
         if not key:
             sys.exit("محتاج APIFOOTBALL_KEY في البيئة أو الملف /workspace/.secrets/apifootball.key")
 
-        today_rows, tomorrow_rows, results_days = fetch_apifootball(key)
+        today_rows, tomorrow_rows, results_days, today_raw, past_raw = fetch_apifootball(key)
         if today_rows:
             snap["today"] = {"label": day_label(0), "groups": group_matches(today_rows)}
         if tomorrow_rows:
             snap["tomorrow"] = {"label": day_label(1), "groups": group_matches(tomorrow_rows)}
+        else:
+            # الخطة المجانية مش بتسمح بتواريخ بكرة، ومينفعش نسيب قايمة قديمة متسمّاة غلط
+            snap["tomorrow"] = {
+                "label": day_label(1),
+                "groups": [],
+                "note": "المصدر المجاني مش بيوفر مباريات بكرة دلوقتي — القايمة بترجع بعد ما اليوم يبدأ.",
+            }
         if results_days:
             archive_path = ROOT / "data" / "results-archive.json"
             archive = []
@@ -446,10 +716,15 @@ def main():
                     archive = []
             labels = {d["label"] for d in results_days}
             snap["results"] = results_days + [d for d in archive if d.get("label") not in labels]
-        tables = fetch_apifootball_standings(key, args.season)
-        if tables.get(233):
-            snap["standings"][0]["rows"] = tables[233]
-            snap["standings"][0]["meta"] = f"من API-Football · موسم {args.season}"
+        # الترتيب على الخطة المجانية مقفول للموسم الحالي، وstandings.py بيغطيه أسبوعيًا،
+        # فمش بنصرف طلبات على نداء معروف إنه هيرجع plan error.
+        tables = {}
+        try:
+            shown = {m["id"] for _, m in today_rows if m.get("id")}
+            shown |= {m["id"] for d in results_days for g in d["groups"] for m in g["matches"] if m.get("id")}
+            sync_match_details(key, today_raw + past_raw, shown)
+        except Exception as exc:  # noqa: BLE001
+            print(f"  ! تفاصيل الماتشات: {exc}", file=sys.stderr)
         if tables.get(39):
             snap["standings"][1]["rows"] = tables[39]
             snap["standings"][1]["meta"] = f"من API-Football · موسم {args.season}"

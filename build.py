@@ -18,6 +18,10 @@ OUT = ROOT / "index.html"
 FEED = ROOT / "feed.xml"
 MANIFEST = ROOT / "manifest.json"
 SHORT_NAME = "MS Kora"
+AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+             "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+MATCH_DIR = ROOT / "data" / "matches"
+MATCH_OUT = ROOT / "match"
 SITE_URL = "https://eldockora.github.io/eldoc-kora/"
 
 
@@ -25,7 +29,7 @@ def esc(value):
     return html.escape(str(value if value is not None else ""), quote=True)
 
 
-def match_row(m):
+def match_row(m, link_ids=frozenset()):
     status = m.get("status", "ns")
     sh, sa = m.get("sh"), m.get("sa")
     badge = m.get("badge", "")
@@ -38,22 +42,30 @@ def match_row(m):
         badge_html = f'<div class="badge ft">{esc(badge or "انتهت")}</div>'
     else:
         badge_html = f'<div class="badge ns">{esc(m.get("time", ""))}</div>'
-    return (
-        f'<li class="match {esc(status)}" data-home="{esc(m.get("home"))}" data-away="{esc(m.get("away"))}" data-status="{esc(status)}">'
+    inner = (
         f'<div class="team home"><span class="nm">{esc(m.get("home"))}</span>{home_sc}</div>'
         f'<div class="mid">{badge_html}</div>'
         f'<div class="team away">{away_sc}<span class="nm">{esc(m.get("away"))}</span></div>'
-        f"</li>"
+    )
+    mid = m.get("id")
+    if mid and str(mid) in link_ids:
+        return (
+            f'<li class="match {esc(status)} has-page" data-home="{esc(m.get("home"))}" data-away="{esc(m.get("away"))}" data-status="{esc(status)}">'
+            f'<a class="match-link" href="match/{esc(mid)}.html" aria-label="{esc(m.get("home"))} × {esc(m.get("away"))}">{inner}</a></li>'
+        )
+    return (
+        f'<li class="match {esc(status)}" data-home="{esc(m.get("home"))}" data-away="{esc(m.get("away"))}" data-status="{esc(status)}">'
+        f"{inner}</li>"
     )
 
 
-def groups_html(groups):
+def groups_html(groups, link_ids=frozenset()):
     out = []
     for g in groups:
         matches = g.get("matches", [])
         if not matches:
             continue
-        rows = "".join(match_row(m) for m in matches)
+        rows = "".join(match_row(m, link_ids) for m in matches)
         out.append(
             '<div class="group">'
             f'<div class="group-h"><span class="comp">{esc(g.get("competition"))}</span>'
@@ -219,6 +231,246 @@ def build_feed(snap):
     return len(items)
 
 
+def load_details():
+    """كل تفاصيل الماتشات المتخزنة في data/matches/."""
+    out = {}
+    if not MATCH_DIR.exists():
+        return out
+    for f in sorted(MATCH_DIR.glob("*.json")):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if d.get("id"):
+            out[str(d["id"])] = d
+    return out
+
+
+def _stat_bar(row):
+    def num(v):
+        if v is None:
+            return None
+        s = str(v).replace("%", "").strip()
+        try:
+            return float(s)
+        except ValueError:
+            return None
+
+    hv, av = num(row.get("home")), num(row.get("away"))
+    total = (hv or 0) + (av or 0)
+    hp = 50 if not total else round((hv or 0) * 100 / total)
+    return (
+        '<div class="stat-row">'
+        f'<div class="stat-vals"><b>{esc(row.get("home") if row.get("home") is not None else "-")}</b>'
+        f'<span>{esc(row.get("label"))}</span>'
+        f'<b>{esc(row.get("away") if row.get("away") is not None else "-")}</b></div>'
+        '<div class="stat-bar">'
+        f'<i class="hb" style="width:{hp}%"></i><i class="ab" style="width:{100 - hp}%"></i>'
+        "</div></div>"
+    )
+
+
+def _events_html(detail):
+    evs = detail.get("events") or []
+    if not evs:
+        return '<p class="muted-note">مفيش أحداث مسجّلة للماتش ده لحد الآن.</p>'
+    rows = []
+    for e in evs:
+        side = "home" if e.get("side") == "home" else "away"
+        minute = e.get("minute")
+        mm = f"{minute}′" if minute is not None else ""
+        if e.get("extra"):
+            mm = f"{minute}+{e['extra']}′"
+        if e.get("kind") == "goal":
+            detail_txt = e.get("detail") or ""
+            extra = ""
+            if "Own Goal" in detail_txt:
+                extra = " (في مرماه)"
+            elif "Penalty" in detail_txt:
+                extra = " (ضربة جزاء)"
+            assist = f'<span class="assist">صناعة: {esc(e.get("assist"))}</span>' if e.get("assist") else ""
+            rows.append(
+                f'<li class="ev goal {side}"><span class="min">{esc(mm)}</span>'
+                f'<span class="ico goal-dot"></span><div class="ev-t"><b>{esc(e.get("player"))}</b>{extra}{assist}</div></li>'
+            )
+        else:
+            is_red = "Red" in (e.get("detail") or "")
+            rows.append(
+                f'<li class="ev card {side}"><span class="min">{esc(mm)}</span>'
+                f'<span class="ico card-sq {"red" if is_red else "yellow"}"></span>'
+                f'<div class="ev-t"><b>{esc(e.get("player"))}</b></div></li>'
+            )
+    return f'<ul class="events">{"".join(rows)}</ul>'
+
+
+def _lineup_html(side, team_name):
+    if not side:
+        return (f'<div class="lu-col"><div class="lu-h"><b>{esc(team_name)}</b></div>'
+                '<p class="muted-note">التشكيل مش متاح.</p></div>')
+    starters = "".join(
+        f'<li><span class="num">{esc(p.get("num") or "")}</span>'
+        f'<span class="pname" dir="ltr">{esc(p.get("name"))}</span>'
+        f'<span class="pos">{esc(p.get("pos"))}</span></li>'
+        for p in side.get("start") or []
+    )
+    subs = "".join(
+        f'<li><span class="num">{esc(p.get("num") or "")}</span>'
+        f'<span class="pname" dir="ltr">{esc(p.get("name"))}</span></li>'
+        for p in side.get("subs") or []
+    )
+    coach = side.get("coach") or ""
+    return (
+        '<div class="lu-col">'
+        f'<div class="lu-h"><b>{esc(team_name)}</b><span class="form">{esc(side.get("formation") or "")}</span></div>'
+        + (f'<div class="lu-coach">المدرب: <span dir="ltr">{esc(coach)}</span></div>' if coach else "")
+        + f'<ul class="lu-list">{starters}</ul>'
+        + (f'<div class="lu-sub-h">البدلاء</div><ul class="lu-list subs">{subs}</ul>' if subs else "")
+        + "</div>"
+    )
+
+
+def build_match_pages(snap):
+    """صفحة لكل ماتش ظاهر على الموقع. بترجع ids اللي ليها صفحات."""
+    details = load_details()
+    meta = snap.get("meta", {})
+    MATCH_OUT.mkdir(exist_ok=True)
+
+    rows = {}
+    for day_key in ("today", "tomorrow"):
+        for g in (snap.get(day_key) or {}).get("groups", []):
+            for m in g.get("matches", []):
+                if m.get("id"):
+                    rows[str(m["id"])] = (m, g.get("competition") or "")
+    for day in snap.get("results") or []:
+        for g in day.get("groups", []):
+            for m in g.get("matches", []):
+                if m.get("id"):
+                    rows.setdefault(str(m["id"]), (m, g.get("competition") or ""))
+
+    written = set()
+    for mid, (row, comp) in rows.items():
+        detail = details.get(mid)
+        written.add(mid)
+        (MATCH_OUT / f"{mid}.html").write_text(match_page(mid, row, comp, detail, meta), encoding="utf-8")
+    return written
+
+
+def match_page(mid, row, comp, detail, meta):
+    site = meta.get("site") or "Mahmoud Sayed Kora"
+    home = (detail or {}).get("home", {}).get("name") or row.get("home")
+    away = (detail or {}).get("away", {}).get("name") or row.get("away")
+    league = (detail or {}).get("league") or comp or ""
+    status = (detail or {}).get("status") or row.get("status")
+    gh = (detail or {}).get("goals", {}).get("home")
+    ga = (detail or {}).get("goals", {}).get("away")
+    if gh is None and row.get("sh") is not None:
+        gh, ga = row.get("sh"), row.get("sa")
+    time_txt = (detail or {}).get("time") or row.get("time") or ""
+    kick_label = time_txt
+    iso = (detail or {}).get("date") or ""
+    if iso[:10]:
+        try:
+            _d = dt.date.fromisoformat(iso[:10])
+            kick_label = f"{_d.day} {AR_MONTHS[_d.month - 1]} · {time_txt}"
+        except ValueError:
+            pass
+
+    if status == "ft":
+        state = "انتهت"
+    elif status == "live":
+        el = (detail or {}).get("elapsed")
+        state = f"مباشر {el}′" if el else "مباشر"
+    else:
+        state = time_txt
+
+    if gh is not None and ga is not None:
+        score_html = f'<b>{esc(gh)}</b><i>-</i><b>{esc(ga)}</b>'
+    else:
+        score_html = '<span class="vs">×</span>'
+    score_txt = f"{gh} - {ga}" if gh is not None and ga is not None else "×"
+
+    meta_bits = [b for b in [
+        (detail or {}).get("venue"),
+        (detail or {}).get("city"),
+        f"الحكم: {(detail or {}).get('referee')}" if (detail or {}).get("referee") else "",
+    ] if b]
+
+    if detail and detail.get("stats"):
+        stats_html = "".join(_stat_bar(r) for r in detail["stats"])
+    else:
+        stats_html = ('<p class="muted-note">'
+                      + ("إحصائيات الماتش مش متاحة من المصدر لسه." if detail
+                         else "الإحصائيات والتشكيلات بتظهر بعد بداية الماتش.")
+                      + "</p>")
+
+    if detail and (detail.get("lineups", {}).get("home") or detail.get("lineups", {}).get("away")):
+        lu = detail["lineups"]
+        lineup_html = _lineup_html(lu.get("home"), home) + _lineup_html(lu.get("away"), away)
+    else:
+        lineup_html = '<p class="muted-note">التشكيلات بتظهر قبل الماتش بنحو ساعة.</p>'
+
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(home)} × {esc(away)} — {esc(site)}</title>
+<meta name="description" content="إحصائيات وتشكيلات مباراة {esc(home)} و{esc(away)} في {esc(league)}.">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%2300e07a' font-family='Arial' font-weight='bold'%3EMS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="match-page">
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../index.html" dir="ltr" aria-label="الرئيسية"><span class="brand-dot"></span>
+      <span class="brand-txt"><b>MAHMOUD SAYED</b><i>KORA</i></span></a>
+    <a class="back-link" href="../index.html">كل الماتشات ›</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="match-hero">
+    <div class="mh-league">{esc(league)}</div>
+    <div class="mh-score">
+      <div class="mh-team"><span class="nm">{esc(home)}</span></div>
+      <div class="mh-num">{score_html}</div>
+      <div class="mh-team"><span class="nm">{esc(away)}</span></div>
+    </div>
+    <div class="mh-state {esc(status)}">{esc(state)}</div>
+    {f'<div class="mh-meta">{" · ".join(esc(b) for b in meta_bits)}</div>' if meta_bits else ""}
+  </div>
+
+  <section class="sec">
+    <div class="sec-h"><h2>الأهداف والأحداث</h2><span>{esc(kick_label)}</span></div>
+    <div class="card">{_events_html(detail or {})}</div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>إحصائيات الماتش</h2><span>{esc(home)} × {esc(away)}</span></div>
+    <div class="card stats-card">{stats_html}</div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>التشكيلات</h2><span>الأساسيين والبدلاء</span></div>
+    <div class="card lineups">{lineup_html}</div>
+  </section>
+
+  <p class="muted-note center">الأرقام من API-Football · آخر تحديث {esc(meta.get("updated_label"))} · التوقيت: القاهرة</p>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="foot-brand" dir="ltr"><b>MAHMOUD SAYED</b><i>KORA</i></div>
+  <p class="foot-time"><a href="../index.html">الرئيسية</a> · <a href="../feed.xml">RSS</a></p>
+</div></footer>
+</body>
+</html>
+"""
+
+
 def build():
     snap = json.loads(DATA.read_text(encoding="utf-8"))
     meta = snap.get("meta", {})
@@ -233,11 +485,13 @@ def build():
         1 for g in today.get("groups", []) for m in g.get("matches", []) if m.get("status") == "ft"
     )
 
+    link_ids = build_match_pages(snap)
+
     results = []
     for day in snap.get("results", []):
         results.append(
             f'<div class="day"><div class="day-h">{esc(day.get("label"))}</div>'
-            f'{groups_html(day.get("groups", []))}</div>'
+            f'{groups_html(day.get("groups", []), link_ids)}</div>'
         )
 
     standings = "".join(standings_html(s) for s in snap.get("standings", []))
@@ -305,12 +559,12 @@ def build():
 
   <section class="sec" id="today">
     <div class="sec-h"><h2>مباريات النهاردة</h2><span>{esc(today.get("label"))}</span></div>
-    {groups_html(today.get("groups", []))}
+    {groups_html(today.get("groups", []), link_ids)}
   </section>
 
   <section class="sec" id="tomorrow">
     <div class="sec-h"><h2>مباريات بكرة</h2><span>{esc(tomorrow.get("label"))}</span></div>
-    {groups_html(tomorrow.get("groups", []))}
+    {groups_html(tomorrow.get("groups", []), link_ids) or (f'<div class="card"><p class="muted-note">{esc(tomorrow.get("note") or "مفيش مباريات متاحة.")}</p></div>')}
   </section>
 
   <section class="sec" id="results">
@@ -346,7 +600,7 @@ def build():
     OUT.write_text(doc, encoding="utf-8")
     n_feed = build_feed(snap)
     build_manifest(snap)
-    print(f"built {OUT} ({len(doc)} bytes) · matches today={n_today} live={n_live} · feed items={n_feed}")
+    print(f"built {OUT} ({len(doc)} bytes) · matches today={n_today} live={n_live} · feed items={n_feed} · match pages={len(link_ids)}")
 
 
 if __name__ == "__main__":

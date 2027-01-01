@@ -1,0 +1,378 @@
+{
+  "complete": true,
+  "attempts": 1,
+  "id": 1603124,
+  "league": "الدوري السعودي",
+  "league_raw": "Pro League",
+  "date": "2027-01-01T16:00:00+02:00",
+  "time": "16:00",
+  "venue": "King Khalid Sport City Stadium",
+  "city": "Tabuk",
+  "referee": "Mohammed Sami Al-Ismail",
+  "status": "ft",
+  "status_short": "FT",
+  "elapsed": 90,
+  "home": {
+    "name": "نيوم",
+    "name_en": "NEOM",
+    "id": 10513
+  },
+  "away": {
+    "name": "أهلي جدة",
+    "name_en": "Al-Ahli Jeddah",
+    "id": 2929
+  },
+  "goals": {
+    "home": 2,
+    "away": 2
+  },
+  "events": [
+    {
+      "kind": "card",
+      "minute": 7,
+      "extra": null,
+      "side": "home",
+      "player": "Abdulmalik Al-Oyayari",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "goal",
+      "minute": 9,
+      "extra": null,
+      "side": "away",
+      "player": "Wenderson Galeno",
+      "assist": "Francisco Trincão",
+      "detail": "Normal Goal"
+    },
+    {
+      "kind": "card",
+      "minute": 25,
+      "extra": null,
+      "side": "home",
+      "player": "Malang Sarr",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "goal",
+      "minute": 45,
+      "extra": 1,
+      "side": "home",
+      "player": "Abubacarr Sedi Kinteh",
+      "assist": "",
+      "detail": "Own Goal"
+    },
+    {
+      "kind": "goal",
+      "minute": 49,
+      "extra": null,
+      "side": "away",
+      "player": "Wenderson Galeno",
+      "assist": "",
+      "detail": "Normal Goal"
+    },
+    {
+      "kind": "card",
+      "minute": 75,
+      "extra": null,
+      "side": "away",
+      "player": "Valentin Atangana Edoa",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 90,
+      "extra": 3,
+      "side": "away",
+      "player": "Firas Al-Buraikan",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "goal",
+      "minute": 90,
+      "extra": 6,
+      "side": "home",
+      "player": "Ahmed Fadhi Fahd Al Anazi",
+      "assist": "Nathan Zeze",
+      "detail": "Normal Goal"
+    }
+  ],
+  "stats": [
+    {
+      "label": "الاستحواذ",
+      "home": "64%",
+      "away": "36%"
+    },
+    {
+      "label": "التسديدات",
+      "home": 14,
+      "away": 8
+    },
+    {
+      "label": "على المرمى",
+      "home": 4,
+      "away": 4
+    },
+    {
+      "label": "خارج المرمى",
+      "home": 7,
+      "away": 2
+    },
+    {
+      "label": "من داخل المنطقة",
+      "home": 8,
+      "away": 3
+    },
+    {
+      "label": "من خارج المنطقة",
+      "home": 6,
+      "away": 5
+    },
+    {
+      "label": "تسديدات متصدية",
+      "home": 3,
+      "away": 2
+    },
+    {
+      "label": "الركنيات",
+      "home": 5,
+      "away": 0
+    },
+    {
+      "label": "الأخطاء",
+      "home": 9,
+      "away": 13
+    },
+    {
+      "label": "كروت صفراء",
+      "home": 2,
+      "away": 2
+    },
+    {
+      "label": "كروت حمراء",
+      "home": 0,
+      "away": 0
+    },
+    {
+      "label": "التمريرات",
+      "home": 521,
+      "away": 299
+    },
+    {
+      "label": "تمريرات دقيقة",
+      "home": 451,
+      "away": 229
+    },
+    {
+      "label": "التسلل",
+      "home": 3,
+      "away": 3
+    },
+    {
+      "label": "تصديات",
+      "home": 1,
+      "away": 3
+    },
+    {
+      "label": "ضربات حرة",
+      "home": 13,
+      "away": 9
+    }
+  ],
+  "lineups": {
+    "home": {
+      "formation": "5-4-1",
+      "coach": "C. Galtier",
+      "start": [
+        {
+          "num": 81,
+          "name": "Luís Maximiano",
+          "pos": "حراسة"
+        },
+        {
+          "num": 15,
+          "name": "Abdulmalik Al Oyayari",
+          "pos": "دفاع"
+        },
+        {
+          "num": 55,
+          "name": "Muhammad Al Dosari",
+          "pos": "دفاع"
+        },
+        {
+          "num": 44,
+          "name": "N. Zézé",
+          "pos": "دفاع"
+        },
+        {
+          "num": 5,
+          "name": "M. Sarr",
+          "pos": "دفاع"
+        },
+        {
+          "num": 19,
+          "name": "Mohannad Abu Taha",
+          "pos": "دفاع"
+        },
+        {
+          "num": 7,
+          "name": "G. Masouras",
+          "pos": "وسط"
+        },
+        {
+          "num": 8,
+          "name": "Faisal Al Ghamdi",
+          "pos": "وسط"
+        },
+        {
+          "num": 18,
+          "name": "Ala Al Hajji",
+          "pos": "وسط"
+        },
+        {
+          "num": 14,
+          "name": "Khalil Al Absi",
+          "pos": "وسط"
+        },
+        {
+          "num": 91,
+          "name": "A. Lacazette",
+          "pos": "هجوم"
+        }
+      ],
+      "subs": [
+        {
+          "num": 33,
+          "name": "A. Dagriri"
+        },
+        {
+          "num": 75,
+          "name": "Khalid Al Rammah"
+        },
+        {
+          "num": 2,
+          "name": "Mohammed Al Burayk"
+        },
+        {
+          "num": 27,
+          "name": "Islam Hawsawi"
+        },
+        {
+          "num": 22,
+          "name": "A. Al Anzi"
+        },
+        {
+          "num": 6,
+          "name": "A. Al Hassan"
+        },
+        {
+          "num": 23,
+          "name": "V. Vada"
+        },
+        {
+          "num": 77,
+          "name": "Muhannad Al Saad"
+        },
+        {
+          "num": 70,
+          "name": "Haroune Camara"
+        }
+      ]
+    },
+    "away": {
+      "formation": "4-2-3-1",
+      "coach": "M. Pusic",
+      "start": [
+        {
+          "num": 1,
+          "name": "Abdulrahman Al Sanbi",
+          "pos": "حراسة"
+        },
+        {
+          "num": 29,
+          "name": "Mohammed Yousef",
+          "pos": "دفاع"
+        },
+        {
+          "num": 3,
+          "name": "Ibañez",
+          "pos": "دفاع"
+        },
+        {
+          "num": 24,
+          "name": "A. Kinteh",
+          "pos": "دفاع"
+        },
+        {
+          "num": 31,
+          "name": "Saad Yaslam",
+          "pos": "دفاع"
+        },
+        {
+          "num": 6,
+          "name": "V. Atangana Edoa",
+          "pos": "وسط"
+        },
+        {
+          "num": 8,
+          "name": "E. Spertsyan",
+          "pos": "وسط"
+        },
+        {
+          "num": 7,
+          "name": "Trincão",
+          "pos": "وسط"
+        },
+        {
+          "num": 47,
+          "name": "Waheb Saleh",
+          "pos": "وسط"
+        },
+        {
+          "num": 13,
+          "name": "Galeno",
+          "pos": "وسط"
+        },
+        {
+          "num": 9,
+          "name": "Feras Al Brikan",
+          "pos": "هجوم"
+        }
+      ],
+      "subs": [
+        {
+          "num": 11,
+          "name": "Meshal Al Mutairi"
+        },
+        {
+          "num": 87,
+          "name": "Ramez Al Attar"
+        },
+        {
+          "num": 66,
+          "name": "Naif Masoud"
+        },
+        {
+          "num": 19,
+          "name": "A. Bondarenko"
+        },
+        {
+          "num": 15,
+          "name": "Saeed Baattia"
+        },
+        {
+          "num": 2,
+          "name": "Zakaria Al Hawsawi"
+        },
+        {
+          "num": 5,
+          "name": "Mohammed Bakor"
+        },
+        {
+          "num": 62,
+          "name": "Abdullah Abdo"
+        }
+      ]
+    }
+  },
+  "fetched_at": "2027-01-02T01:53:51+02:00"
+}

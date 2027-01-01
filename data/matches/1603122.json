@@ -1,0 +1,387 @@
+{
+  "complete": true,
+  "attempts": 1,
+  "id": 1603122,
+  "league": "الدوري السعودي",
+  "league_raw": "Pro League",
+  "date": "2027-01-01T18:30:00+02:00",
+  "time": "18:30",
+  "venue": "Al-Awwal Park",
+  "city": "Riyadh",
+  "referee": "Istvan Kovacs",
+  "status": "ft",
+  "status_short": "FT",
+  "elapsed": 90,
+  "home": {
+    "name": "النصر",
+    "name_en": "Al-Nassr",
+    "id": 2939
+  },
+  "away": {
+    "name": "الهلال",
+    "name_en": "Al-Hilal Saudi FC",
+    "id": 2932
+  },
+  "goals": {
+    "home": 0,
+    "away": 1
+  },
+  "events": [
+    {
+      "kind": "card",
+      "minute": -5,
+      "extra": null,
+      "side": "away",
+      "player": "Simone Inzaghi",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "goal",
+      "minute": 29,
+      "extra": null,
+      "side": "away",
+      "player": "Sultan Mandash",
+      "assist": "Crysencio Summerville",
+      "detail": "Normal Goal"
+    },
+    {
+      "kind": "card",
+      "minute": 45,
+      "extra": null,
+      "side": "away",
+      "player": "Yassine Bounou",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 53,
+      "extra": null,
+      "side": "home",
+      "player": "Joao Felix",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 64,
+      "extra": null,
+      "side": "away",
+      "player": "Theo Hernandez",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 71,
+      "extra": null,
+      "side": "away",
+      "player": "Sergej Milinković-Savić",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 75,
+      "extra": null,
+      "side": "home",
+      "player": "Mohamed Simakan",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 90,
+      "extra": 3,
+      "side": "away",
+      "player": "Mohamed Kanno",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 90,
+      "extra": 3,
+      "side": "away",
+      "player": "Rúben Neves",
+      "detail": "Yellow Card"
+    }
+  ],
+  "stats": [
+    {
+      "label": "الاستحواذ",
+      "home": "60%",
+      "away": "40%"
+    },
+    {
+      "label": "التسديدات",
+      "home": 11,
+      "away": 7
+    },
+    {
+      "label": "على المرمى",
+      "home": 2,
+      "away": 4
+    },
+    {
+      "label": "خارج المرمى",
+      "home": 7,
+      "away": 2
+    },
+    {
+      "label": "من داخل المنطقة",
+      "home": 7,
+      "away": 5
+    },
+    {
+      "label": "من خارج المنطقة",
+      "home": 4,
+      "away": 2
+    },
+    {
+      "label": "تسديدات متصدية",
+      "home": 2,
+      "away": 1
+    },
+    {
+      "label": "الركنيات",
+      "home": 2,
+      "away": 4
+    },
+    {
+      "label": "الأخطاء",
+      "home": 12,
+      "away": 15
+    },
+    {
+      "label": "كروت صفراء",
+      "home": 2,
+      "away": 5
+    },
+    {
+      "label": "كروت حمراء",
+      "home": 0,
+      "away": 0
+    },
+    {
+      "label": "التمريرات",
+      "home": 391,
+      "away": 396
+    },
+    {
+      "label": "تمريرات دقيقة",
+      "home": 302,
+      "away": 300
+    },
+    {
+      "label": "التسلل",
+      "home": 4,
+      "away": 2
+    },
+    {
+      "label": "تصديات",
+      "home": 3,
+      "away": 2
+    },
+    {
+      "label": "ضربات حرة",
+      "home": 14,
+      "away": 11
+    }
+  ],
+  "lineups": {
+    "home": {
+      "formation": "4-2-3-1",
+      "coach": "A. Postecoglou",
+      "start": [
+        {
+          "num": 24,
+          "name": "Bento",
+          "pos": "حراسة"
+        },
+        {
+          "num": 23,
+          "name": "Ayman Yahya",
+          "pos": "دفاع"
+        },
+        {
+          "num": 3,
+          "name": "M. Simakan",
+          "pos": "دفاع"
+        },
+        {
+          "num": 70,
+          "name": "Awad Aman",
+          "pos": "دفاع"
+        },
+        {
+          "num": 83,
+          "name": "Salem Al Najdi",
+          "pos": "دفاع"
+        },
+        {
+          "num": 56,
+          "name": "R. Al Ghamdi",
+          "pos": "وسط"
+        },
+        {
+          "num": 11,
+          "name": "Samú Costa",
+          "pos": "وسط"
+        },
+        {
+          "num": 9,
+          "name": "Abdullah Al Hamdan",
+          "pos": "وسط"
+        },
+        {
+          "num": 79,
+          "name": "João Félix",
+          "pos": "وسط"
+        },
+        {
+          "num": 10,
+          "name": "S. Mané",
+          "pos": "وسط"
+        },
+        {
+          "num": 7,
+          "name": "Cristiano Ronaldo",
+          "pos": "هجوم"
+        }
+      ],
+      "subs": [
+        {
+          "num": 36,
+          "name": "Raghed Najjar"
+        },
+        {
+          "num": 50,
+          "name": "Majed Qasheesh"
+        },
+        {
+          "num": 46,
+          "name": "Yassine Gays Munsif Sallem"
+        },
+        {
+          "num": 29,
+          "name": "Abdulrahman Ghareeb"
+        },
+        {
+          "num": 17,
+          "name": "Abdullah Al Khaibari"
+        },
+        {
+          "num": 14,
+          "name": "Sami Al Naji"
+        },
+        {
+          "num": 8,
+          "name": "Hayder Abdulkareem"
+        },
+        {
+          "num": 16,
+          "name": "M. Marran"
+        },
+        {
+          "num": 60,
+          "name": "Saad Haqawi"
+        }
+      ]
+    },
+    "away": {
+      "formation": "4-2-3-1",
+      "coach": "S. Inzaghi",
+      "start": [
+        {
+          "num": 37,
+          "name": "Y. Bounou",
+          "pos": "حراسة"
+        },
+        {
+          "num": 2,
+          "name": "Mohammed Mater Mohsin Mahzari",
+          "pos": "دفاع"
+        },
+        {
+          "num": 87,
+          "name": "Hassan Tambakti",
+          "pos": "دفاع"
+        },
+        {
+          "num": 3,
+          "name": "K. Koulibaly",
+          "pos": "دفاع"
+        },
+        {
+          "num": 19,
+          "name": "T. Hernández",
+          "pos": "دفاع"
+        },
+        {
+          "num": 8,
+          "name": "Rúben Neves",
+          "pos": "وسط"
+        },
+        {
+          "num": 6,
+          "name": "Nasser Al Dawsari",
+          "pos": "وسط"
+        },
+        {
+          "num": 7,
+          "name": "Gabriel Martinelli",
+          "pos": "وسط"
+        },
+        {
+          "num": 22,
+          "name": "S. Milinković-Savić",
+          "pos": "وسط"
+        },
+        {
+          "num": 38,
+          "name": "C. Summerville",
+          "pos": "وسط"
+        },
+        {
+          "num": 11,
+          "name": "O. Watkins",
+          "pos": "هجوم"
+        }
+      ],
+      "subs": [
+        {
+          "num": 18,
+          "name": "Murad Al Hawsawi"
+        },
+        {
+          "num": 29,
+          "name": "Salem Al Dawsari"
+        },
+        {
+          "num": 27,
+          "name": "Sultan Mandash"
+        },
+        {
+          "num": 72,
+          "name": "S. Dahal"
+        },
+        {
+          "num": 28,
+          "name": "Mohamed Kanno"
+        },
+        {
+          "num": 78,
+          "name": "Ali Lajami"
+        },
+        {
+          "num": 24,
+          "name": "Moteb Al Harbi"
+        },
+        {
+          "num": 88,
+          "name": "Hamad Al Yami"
+        },
+        {
+          "num": 17,
+          "name": "Mohammed Al Yami"
+        }
+      ]
+    }
+  },
+  "fetched_at": "2027-01-02T01:55:44+02:00"
+}

@@ -1,0 +1,119 @@
+{
+  "complete": false,
+  "attempts": 3,
+  "id": 1649987,
+  "league": "كأس مصر",
+  "league_raw": "Cup",
+  "date": "2027-01-01T17:00:00+02:00",
+  "time": "17:00",
+  "venue": "Cairo International Stadium",
+  "city": "Cairo",
+  "referee": "",
+  "status": "ft",
+  "status_short": "AET",
+  "elapsed": 120,
+  "home": {
+    "name": "الأهلي",
+    "name_en": "Al Ahly",
+    "id": 1577
+  },
+  "away": {
+    "name": "م. السويس بتروجت",
+    "name_en": "Petrojet",
+    "id": 1041
+  },
+  "goals": {
+    "home": 2,
+    "away": 0
+  },
+  "events": [
+    {
+      "kind": "card",
+      "minute": 41,
+      "extra": null,
+      "side": "away",
+      "player": "Mohamed Dodo",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 52,
+      "extra": null,
+      "side": "away",
+      "player": "K. El Deeb",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 53,
+      "extra": null,
+      "side": "away",
+      "player": "Y. Abdeltawab",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 80,
+      "extra": null,
+      "side": "home",
+      "player": "A. Eid",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 94,
+      "extra": null,
+      "side": "away",
+      "player": "K. Sekgota",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 95,
+      "extra": null,
+      "side": "home",
+      "player": "A. Mahmoud",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "card",
+      "minute": 113,
+      "extra": null,
+      "side": "away",
+      "player": "A. Yassin",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "goal",
+      "minute": 115,
+      "extra": null,
+      "side": "home",
+      "player": "H. El Shahat",
+      "assist": "",
+      "detail": "Penalty"
+    },
+    {
+      "kind": "card",
+      "minute": 119,
+      "extra": null,
+      "side": "away",
+      "player": "A. Bah",
+      "detail": "Yellow Card"
+    },
+    {
+      "kind": "goal",
+      "minute": 120,
+      "extra": 1,
+      "side": "home",
+      "player": "S. Benjdida",
+      "assist": "H. El Shahat",
+      "detail": "Normal Goal"
+    }
+  ],
+  "stats": [],
+  "lineups": {
+    "home": null,
+    "away": null
+  },
+  "fetched_at": "2027-01-02T01:56:55+02:00"
+}
