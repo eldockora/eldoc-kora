@@ -46,7 +46,7 @@ function arabicError(err) {
 }
 
 let sb = null;
-let state = { user: null, profile: null, fixtures: [], preds: new Map(), board: [] };
+let state = { user: null, profile: null, fixtures: [], preds: new Map(), board: [], rank: null };
 
 async function boot() {
   if (!cfg.url || !cfg.anonKey) {
@@ -113,7 +113,7 @@ async function onSignup(e) {
 
 async function onLogout() {
   await sb.auth.signOut();
-  state = { user: null, profile: null, fixtures: [], preds: new Map(), board: [] };
+  state = { user: null, profile: null, fixtures: [], preds: new Map(), board: [], rank: null };
   toast("خرجت.", "ok");
 }
 
@@ -134,17 +134,21 @@ async function loadAll() {
   const uid = state.user.id;
   const nowIso = new Date().toISOString();
 
-  const [prof, fx, pr, lb] = await Promise.all([
+  // الترتيب العام: اسم العرض + النقط بس (الـview نفسها مافهاش user_id ولا أي حاجة من الـauth).
+  // ترتيبي أنا بيتجاب من الدالة my_rank() اللي بتشوف الجلسة على السيرفر.
+  const [prof, fx, pr, lb, rk] = await Promise.all([
     sb.from("profiles").select("display_name").eq("id", uid).maybeSingle(),
     sb.from("fixtures").select("*").gt("kickoff", nowIso).order("kickoff", { ascending: true }).limit(60),
     sb.from("predictions").select("*").eq("user_id", uid),
-    sb.from("leaderboard").select("*").order("total_points", { ascending: false }).limit(100),
+    sb.from("leaderboard").select("display_name,total_points").order("total_points", { ascending: false }).limit(100),
+    sb.rpc("my_rank"),
   ]);
 
   state.profile = prof.data || null;
   state.fixtures = fx.data || [];
   state.preds = new Map((pr.data || []).map((p) => [String(p.fixture_id), p]));
   state.board = lb.data || [];
+  state.rank = (rk && rk.data) || null;
 }
 
 function paint() {
@@ -155,8 +159,7 @@ function paint() {
   const total = mine.reduce((s, p) => s + (p.points || 0), 0);
   const exact = mine.filter((p) => p.points === 7).length;
   const right = mine.filter((p) => p.points === 3).length;
-  const rankIdx = state.board.findIndex((r) => r.user_id === state.user.id);
-  const rank = rankIdx >= 0 ? rankIdx + 1 : "—";
+  const rank = state.rank && state.rank.rank ? state.rank.rank : "—";
 
   el("my-stats").innerHTML = `
     <div class="ms-grid">
@@ -259,13 +262,13 @@ function paintBoard() {
     return;
   }
   const top = state.board.slice(0, 20);
+  const me = ((state.profile && state.profile.display_name) || "").trim();
   el("board").innerHTML = `<div class="card"><table class="lb-table lb-top">
-    <thead><tr><th>#</th><th>اللاعب</th><th>النقط</th><th>بالظبط</th></tr></thead>
-    <tbody>${top.map((r, i) => `<tr class="${r.user_id === state.user.id ? "me" : ""}">
+    <thead><tr><th>#</th><th>اللاعب</th><th>النقط</th></tr></thead>
+    <tbody>${top.map((r, i) => `<tr class="${me && r.display_name === me ? "me" : ""}">
       <td class="lb-rank">${bdi(i + 1)}</td>
       <td class="lb-name">${esc(r.display_name)}</td>
       <td class="lb-pts"><b>${bdi(r.total_points)}</b></td>
-      <td class="lb-exact">${bdi(r.exact_count)}</td>
     </tr>`).join("")}</tbody></table></div>`;
 }
 

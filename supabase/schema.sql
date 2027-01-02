@@ -134,21 +134,39 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- ---------- leaderboard (aggregates only, public) ----------
-create or replace view public.leaderboard as
+-- ---------- leaderboard (public: display_name + total_points ONLY) ----------
+-- الـview مابتطلّعش user_id ولا أي حاجة مربوطة بالـauth: اسم العرض والنقط بس.
+drop view if exists public.leaderboard;
+create view public.leaderboard as
 select
-  p.id                                                        as user_id,
   p.display_name,
-  coalesce(sum(pr.points), 0)::int                            as total_points,
-  count(pr.points)::int                                       as scored_count,
-  count(*) filter (where pr.points = 7)::int                  as exact_count,
-  count(*) filter (where pr.points = 3)::int                  as result_count,
-  count(pr.id)::int                                           as predictions_count
+  coalesce(sum(pr.points), 0)::int as total_points
 from public.profiles p
 left join public.predictions pr on pr.user_id = p.id
 group by p.id, p.display_name;
 
+revoke all on public.leaderboard from anon, authenticated;
 grant select on public.leaderboard to anon, authenticated;
+
+-- ترتيب صاحب الطلب: الدالة بتشوف auth.uid() وبترجّع رقم الترتيب بس (من غير ما تكشف user_id).
+create or replace function public.my_rank()
+returns jsonb language sql security definer set search_path = public as $$
+  with scores as (
+    select p.id, coalesce(sum(pr.points), 0)::int as pts
+    from public.profiles p
+    left join public.predictions pr on pr.user_id = p.id
+    group by p.id
+  ), me as (
+    select coalesce((select pts from scores where id = auth.uid()), 0) as pts
+  )
+  select jsonb_build_object(
+    'total_points', (select pts from me),
+    'rank', (select count(*) + 1 from scores where pts > (select pts from me)),
+    'players', (select count(*) from scores)
+  );
+$$;
+revoke all on function public.my_rank() from public, anon;
+grant execute on function public.my_rank() to authenticated;
 grant select on public.fixtures to anon, authenticated;
 grant select, insert, update, delete on public.predictions to authenticated;
 grant select, insert, update on public.profiles to authenticated;

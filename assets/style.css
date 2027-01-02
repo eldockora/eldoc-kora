@@ -363,3 +363,9 @@ bdi{unicode-bidi:isolate}
 .predict-page .hero h1{margin:0 0 6px;font-size:20px}
 .predict-page .hero{padding:16px 0 6px}
 .predict-page .sec{margin-bottom:18px}
+.privacy-list{margin:0;padding:14px 18px 16px;list-style:none}
+.privacy-list li{position:relative;padding-right:16px;margin-bottom:10px;font-size:13.5px;line-height:1.85;color:#c9d5e5}
+.privacy-list li:last-child{margin-bottom:0}
+.privacy-list li:before{content:"";position:absolute;right:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--green)}
+.privacy-list b{color:#fff;font-weight:800}
+.foot-time a{color:var(--green);text-decoration:none}

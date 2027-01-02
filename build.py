@@ -19,6 +19,7 @@ OUT = ROOT / "index.html"
 FEED = ROOT / "feed.xml"
 MANIFEST = ROOT / "manifest.json"
 PREDICT = ROOT / "predict.html"
+PRIVACY = ROOT / "privacy.html"
 SHORT_NAME = "MS Kora"
 AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
              "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
@@ -522,7 +523,7 @@ def match_page(mid, row, comp, detail, meta, av=""):
 
 <footer class="foot"><div class="wrap">
   <div class="foot-brand" dir="ltr"><b>MAHMOUD SAYED</b><i>KORA</i></div>
-  <p class="foot-time"><a href="../index.html">الرئيسية</a> · <a href="../feed.xml">RSS</a></p>
+  <p class="foot-time"><a href="../index.html">الرئيسية</a> · <a href="../feed.xml">RSS</a> · <a href="../privacy.html">الخصوصية</a></p>
 </div></footer>
 </body>
 </html>
@@ -619,11 +620,93 @@ def build_predict_page(snap, av=""):
   <div class="wrap">
     <div class="foot-brand" dir="ltr"><b>MAHMOUD SAYED</b><i>KORA</i></div>
     <p class="foot-src">المصادر: {sources}</p>
+    <p class="foot-time"><a href="index.html">الرئيسية</a> · <a href="privacy.html">الخصوصية</a></p>
   </div>
 </footer>
 
 <script src="assets/config.js?v={av}"></script>
 <script type="module" src="assets/predict.js?v={av}"></script>
+</body>
+</html>
+"""
+
+
+def build_privacy_page(snap, av=""):
+    """صفحة الخصوصية — قصيرة وبالعربي، وبتتولد مع كل build عشان التاريخ يفضل محدث."""
+    meta = snap.get("meta", {})
+    site = meta.get("site") or "Mahmoud Sayed Kora"
+    today = dt.datetime.now()
+    stamp = f"{today.day} {AR_MONTHS[today.month - 1]} {today.year}"
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الخصوصية — {esc(site)}</title>
+<meta name="description" content="إيه اللي الموقع بيخزنه، ومين بيشوف إيه، وإزاي تمسح حسابك.">
+<meta name="theme-color" content="#070b12">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%2300e07a' font-family='Arial' font-weight='bold'%3EMS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v={av}">
+</head>
+<body class="predict-page">
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html" dir="ltr" aria-label="الرئيسية"><span class="brand-dot"></span>
+      <span class="brand-txt"><b>MAHMOUD SAYED</b><i>KORA</i></span></a>
+    <a class="back-link" href="index.html">الرئيسية ›</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>الخصوصية</h1>
+    <p class="muted-note">الموقع ده موقع كورة: ماتشات ونتايج وترتيب وتوقعات. مفيش إعلانات ولا تتبع ولا بيع بيانات.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>إيه اللي بيتخزن</h2></div>
+    <div class="card">
+      <ul class="privacy-list">
+        <li>لو عملت حساب: <b>الإيميل</b> و<b>اسم العرض</b> اللي بتكتبه، و<b>توقعاتك ونقطك</b>.</li>
+        <li>الباسورد بيتخزن <b>مشفّر</b> عند Supabase (المزوّد اللي شغال عليه الحساب) — إحنا مش بنقدر نقراه ولا نشوفه.</li>
+        <li>مفيش كوكيز إعلانات ولا أدوات تتبع من طرف تالت جوه الموقع.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>مين بيشوف إيه</h2></div>
+    <div class="card">
+      <ul class="privacy-list">
+        <li><b>توقعاتك:</b> إنت بس. أي حساب تاني ما يقدرش يقراها — ده مقفول على مستوى قاعدة البيانات نفسها.</li>
+        <li><b>الترتيب العام:</b> اسم العرض والنقط بس. من غير إيميل، ومن غير توقعات، ومن غير أي بيانات تانية.</li>
+        <li>تصفح الموقع من غير حساب مش محتاج تسجيل، ومفيش حاجة بتتعرف بيك.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>حذف الحساب</h2></div>
+    <div class="card">
+      <ul class="privacy-list">
+        <li>لو عايز تمسح حسابك، اطلب ده من صاحب الموقع — الحساب بيتمسح بكل توقعاته ونقطه، ومش بيرجع تاني.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="muted-note">آخر تحديث للصفحة: {bdi(stamp)}</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-brand" dir="ltr"><b>MAHMOUD SAYED</b><i>KORA</i></div>
+    <p class="foot-time"><a href="index.html">الرئيسية</a> · <a href="predict.html">التوقعات</a></p>
+  </div>
+</footer>
 </body>
 </html>
 """
@@ -747,7 +830,7 @@ def build():
     <div class="foot-brand" dir="ltr"><b>MAHMOUD SAYED</b><i>KORA</i></div>
     <p class="foot-note">{esc(meta.get("note"))}</p>
     <p class="foot-src">المصادر: {sources}</p>
-    <p class="foot-time">آخر تحديث: {bdi(meta.get("updated_label"))} · التوقيت: القاهرة</p>
+    <p class="foot-time">آخر تحديث: {bdi(meta.get("updated_label"))} · التوقيت: القاهرة · <a href="privacy.html">الخصوصية</a></p>
   </div>
 </footer>
 
@@ -758,6 +841,7 @@ def build():
 """
     OUT.write_text(doc, encoding="utf-8")
     PREDICT.write_text(build_predict_page(snap, av), encoding="utf-8")
+    PRIVACY.write_text(build_privacy_page(snap, av), encoding="utf-8")
     n_feed = build_feed(snap)
     build_manifest(snap)
     print(f"built {OUT} ({len(doc)} bytes) · matches today={n_today} live={n_live} · feed items={n_feed} · match pages={len(link_ids)}")

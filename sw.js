@@ -3,7 +3,7 @@
    - الصفحة نفسها: network-first (عشان كل زيارة تجيب آخر تحديث من GitHub Pages)
    - الملفات الثابتة (CSS/JS/أيقونات/manifest): cache-first + تحديث في الخلفية
 */
-const VERSION = "mskora-v3";
+const VERSION = "mskora-v4";
 const SHELL = "mskora-shell-" + VERSION;
 const RUNTIME = "mskora-runtime-" + VERSION;
 
@@ -11,6 +11,7 @@ const SHELL_FILES = [
   "./",
   "./index.html",
   "./predict.html",
+  "./privacy.html",
   "./assets/style.css",
   "./assets/app.js",
   "./assets/predict.js",
