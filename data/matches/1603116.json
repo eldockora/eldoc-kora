@@ -15,12 +15,16 @@
   "home": {
     "name": "أبها",
     "name_en": "Abha",
-    "id": 2951
+    "id": 2951,
+    "logo": "https://media.api-sports.io/football/teams/2951.png",
+    "logo_local": "assets/logos/2951.png"
   },
   "away": {
     "name": "الفتح",
     "name_en": "Al-Fateh",
-    "id": 2931
+    "id": 2931,
+    "logo": "https://media.api-sports.io/football/teams/2931.png",
+    "logo_local": "assets/logos/2931.png"
   },
   "goals": {
     "home": 2,
@@ -98,82 +102,98 @@
     {
       "label": "الاستحواذ",
       "home": "47%",
-      "away": "53%"
+      "away": "53%",
+      "key": "Ball Possession"
     },
     {
       "label": "التسديدات",
       "home": 10,
-      "away": 11
+      "away": 11,
+      "key": "Total Shots"
     },
     {
       "label": "على المرمى",
       "home": 4,
-      "away": 4
+      "away": 4,
+      "key": "Shots on Goal"
     },
     {
       "label": "خارج المرمى",
       "home": 4,
-      "away": 5
+      "away": 5,
+      "key": "Shots off Goal"
     },
     {
       "label": "من داخل المنطقة",
       "home": 7,
-      "away": 7
+      "away": 7,
+      "key": "Shots insidebox"
     },
     {
       "label": "من خارج المنطقة",
       "home": 3,
-      "away": 4
+      "away": 4,
+      "key": "Shots outsidebox"
     },
     {
       "label": "تسديدات متصدية",
       "home": 2,
-      "away": 2
+      "away": 2,
+      "key": "Blocked Shots"
     },
     {
       "label": "الركنيات",
       "home": 0,
-      "away": 9
+      "away": 9,
+      "key": "Corner Kicks"
     },
     {
       "label": "الأخطاء",
       "home": 17,
-      "away": 13
+      "away": 13,
+      "key": "Fouls"
     },
     {
       "label": "كروت صفراء",
       "home": 4,
-      "away": 2
+      "away": 2,
+      "key": "Yellow Cards"
     },
     {
       "label": "كروت حمراء",
       "home": 0,
-      "away": 0
+      "away": 0,
+      "key": "Red Cards"
     },
     {
       "label": "التمريرات",
       "home": 370,
-      "away": 403
+      "away": 403,
+      "key": "Total passes"
     },
     {
       "label": "تمريرات دقيقة",
       "home": 291,
-      "away": 331
+      "away": 331,
+      "key": "Passes accurate"
     },
     {
       "label": "التسلل",
       "home": 1,
-      "away": 1
+      "away": 1,
+      "key": "Offsides"
     },
     {
       "label": "تصديات",
       "home": 4,
-      "away": 2
+      "away": 2,
+      "key": "Goalkeeper Saves"
     },
     {
       "label": "ضربات حرة",
       "home": 12,
-      "away": 17
+      "away": 17,
+      "key": "Free Kicks"
     }
   ],
   "lineups": {

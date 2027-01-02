@@ -277,3 +277,19 @@ bdi{unicode-bidi:isolate}
 .mbit .k{color:#9fb0c4}
 .lu-coach{display:flex;gap:5px;align-items:baseline}
 .lu-coach .k{color:#93a3b8}
+
+
+/* ===== كارت الإحصائيات: زي المرجع (شعارين + عنوان + أرقام بس، من غير بارات) ===== */
+.stats-card{padding:0;overflow:hidden;background:var(--card)}
+.st-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;
+  padding:14px 14px 12px;border-bottom:1px solid var(--line)}
+.st-head .st-title{text-align:center;font-size:13.5px;font-weight:800;color:#eaf1fa}
+.st-logo{width:34px;height:34px;object-fit:contain;display:block;justify-self:center}
+.st-logo.ph{background:rgba(255,255,255,.06);border-radius:8px}
+.stats-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.stats-tbl tr{border-bottom:1px solid rgba(255,255,255,.06)}
+.stats-tbl tr:last-child{border-bottom:0}
+.stats-tbl td{padding:13px 10px;vertical-align:middle}
+.stats-tbl td.sv{width:74px;text-align:center;font-size:18px;font-weight:900;color:#fff;
+  font-variant-numeric:tabular-nums;white-space:nowrap;unicode-bidi:isolate;letter-spacing:.3px}
+.stats-tbl td.sl{text-align:center;font-size:13px;font-weight:600;color:#c9d5e5;line-height:1.4}

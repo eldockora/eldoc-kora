@@ -274,23 +274,50 @@ def _fmt(v):
     return "-" if v is None or str(v).strip() == "" else str(v)
 
 
-def _stats_table(rows):
-    """جدول إحصائيات: قيمة الفريق (يمين) | اسم الإحصائية والبار | قيمة الفريق التاني (شمال)."""
-    body = []
-    for r in rows:
-        hv, av = _num(r.get("home")), _num(r.get("away"))
-        total = (hv or 0) + (av or 0)
-        hp = 50 if not total else round((hv or 0) * 100 / total)
-        body.append(
-            "<tr>"
-            f'<td class="sv">{bdi(_fmt(r.get("home")))}</td>'
-            f'<td class="sl"><span class="lb">{esc(r.get("label"))}</span>'
-            f'<span class="stat-bar"><i class="hb" style="width:{hp}%"></i>'
-            f'<i class="ab" style="width:{100 - hp}%"></i></span></td>'
-            f'<td class="sv">{bdi(_fmt(r.get("away")))}</td>'
-            "</tr>"
-        )
-    return f'<table class="stats-tbl"><tbody>{"".join(body)}</tbody></table>'
+STAT_ORDER = [
+    "Goals", "Corner Kicks", "Offsides", "Yellow Cards", "Red Cards", "Shots on Goal",
+    "Ball Possession", "Total Shots", "Shots off Goal", "Shots insidebox", "Shots outsidebox",
+    "Blocked Shots", "Total passes", "Passes accurate", "Passes %", "Fouls",
+    "Goalkeeper Saves", "Free Kicks", "Goal Kicks", "Throw-ins",
+]
+
+
+def _stats_rows(detail):
+    """بيرتّب الإحصائيات بالترتيب المطلوب، وبيضيف «الأهداف» من النتيجة نفسها."""
+    rows = list(detail.get("stats") or [])
+    goals = detail.get("goals") or {}
+    ordered = []
+    if goals.get("home") is not None or goals.get("away") is not None:
+        ordered.append({"key": "Goals", "label": "الأهداف",
+                        "home": goals.get("home"), "away": goals.get("away")})
+    rank = {k: i for i, k in enumerate(STAT_ORDER)}
+    rows.sort(key=lambda r: rank.get(r.get("key") or "", 99))
+    ordered.extend(rows)
+    return ordered
+
+
+def _stats_card(detail, home, away):
+    rows = _stats_rows(detail)
+    home_logo = (detail.get("home") or {}).get("logo_local") or ""
+    away_logo = (detail.get("away") or {}).get("logo_local") or ""
+    head = (
+        '<div class="st-head">'
+        + (f'<img class="st-logo" src="../{esc(home_logo)}" alt="{esc(home)}" loading="lazy">'
+           if home_logo else '<span class="st-logo ph"></span>')
+        + '<span class="st-title">إحصائيات المباراة</span>'
+        + (f'<img class="st-logo" src="../{esc(away_logo)}" alt="{esc(away)}" loading="lazy">'
+           if away_logo else '<span class="st-logo ph"></span>')
+        + "</div>"
+    )
+    body = "".join(
+        "<tr>"
+        f'<td class="sv">{bdi(_fmt(r.get("home")))}</td>'
+        f'<td class="sl">{esc(r.get("label"))}</td>'
+        f'<td class="sv">{bdi(_fmt(r.get("away")))}</td>'
+        "</tr>"
+        for r in rows
+    )
+    return f'<div class="card stats-card">{head}<table class="stats-tbl"><tbody>{body}</tbody></table></div>'
 
 
 def _events_html(detail):
@@ -424,13 +451,13 @@ def match_page(mid, row, comp, detail, meta, av=""):
          if (detail or {}).get("referee") else ""),
     ] if b]
 
-    if detail and detail.get("stats"):
-        stats_html = _stats_table(detail["stats"])
+    if detail and (detail.get("stats") or detail.get("goals")):
+        stats_html = _stats_card(detail, home, away)
     else:
-        stats_html = ('<p class="muted-note">'
+        stats_html = ('<div class="card"><p class="muted-note">'
                       + ("إحصائيات الماتش مش متاحة من المصدر لسه." if detail
                          else "الإحصائيات والتشكيلات بتظهر بعد بداية الماتش.")
-                      + "</p>")
+                      + "</p></div>")
 
     if detail and (detail.get("lineups", {}).get("home") or detail.get("lineups", {}).get("away")):
         lu = detail["lineups"]
@@ -480,7 +507,7 @@ def match_page(mid, row, comp, detail, meta, av=""):
 
   <section class="sec">
     <div class="sec-h"><h2>إحصائيات الماتش</h2><span>{bdi(home)} × {bdi(away)}</span></div>
-    <div class="card stats-card">{stats_html}</div>
+    {stats_html}
   </section>
 
   <section class="sec">

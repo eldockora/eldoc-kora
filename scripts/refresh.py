@@ -346,6 +346,7 @@ def fetch_thesportsdb(league_id=4829):
 # اتأكدنا إن الخطة المجانية بتسمح بـ fixtures/statistics و fixtures/lineups
 # و fixtures/events (رجّعت بيانات حقيقية، مش رسالة خطة).
 MATCH_DIR = ROOT / "data" / "matches"
+LOGO_DIR = ROOT / "assets" / "logos"
 DETAIL_CALL_FLOOR = 25   # منقفش قبل ما نخلص رصيد اليوم
 MAX_DETAIL_MATCHES = 10  # أقصى عدد ماتشات جديدة في التشغيلة الواحدة
 
@@ -415,6 +416,28 @@ def api_json(url, key, budget, min_gap=6.5, retry_429=True):
     return {}
 
 
+def sync_logo(team):
+    """بيحمّل شعار الفريق مرة واحدة ويخزنه محليًا — مش بنحمّله من برّه كل زيارة."""
+    tid = (team or {}).get("id")
+    url = (team or {}).get("logo")
+    if not tid or not url:
+        return ""
+    LOGO_DIR.mkdir(parents=True, exist_ok=True)
+    path = LOGO_DIR / f"{tid}.png"
+    if path.exists() and path.stat().st_size > 500:
+        return f"assets/logos/{tid}.png"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = r.read()
+        if len(data) > 500:
+            path.write_bytes(data)
+            return f"assets/logos/{tid}.png"
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ! logo {tid}: {exc}", file=sys.stderr)
+    return ""
+
+
 def _budget_ok(budget):
     return budget.get("remaining") is None or budget["remaining"] > DETAIL_CALL_FLOOR
 
@@ -435,7 +458,7 @@ def _stat_rows(home_stats, away_stats):
         hv, av = hm.get(k), am.get(k)
         if hv is None and av is None:
             continue
-        rows.append({"label": STAT_LABELS[k], "home": hv, "away": av})
+        rows.append({"key": k, "label": STAT_LABELS[k], "home": hv, "away": av})
     return rows
 
 
@@ -533,8 +556,12 @@ def build_match_detail(it, key, budget):
         "status": status,
         "status_short": st,
         "elapsed": st_obj.get("elapsed"),
-        "home": {"name": ar(home.get("name", "")), "name_en": home.get("name", ""), "id": home.get("id")},
-        "away": {"name": ar(away.get("name", "")), "name_en": away.get("name", ""), "id": away.get("id")},
+        "home": {"name": ar(home.get("name", "")), "name_en": home.get("name", ""),
+                 "id": home.get("id"), "logo": home.get("logo") or "",
+                 "logo_local": sync_logo(home)},
+        "away": {"name": ar(away.get("name", "")), "name_en": away.get("name", ""),
+                 "id": away.get("id"), "logo": away.get("logo") or "",
+                 "logo_local": sync_logo(away)},
         "goals": {"home": goals.get("home"), "away": goals.get("away")},
         "events": evs,
         "stats": stat_rows,

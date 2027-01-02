@@ -15,12 +15,16 @@
   "home": {
     "name": "الأهلي",
     "name_en": "Al Ahly",
-    "id": 1577
+    "id": 1577,
+    "logo": "https://media.api-sports.io/football/teams/1577.png",
+    "logo_local": "assets/logos/1577.png"
   },
   "away": {
     "name": "م. السويس بتروجت",
     "name_en": "Petrojet",
-    "id": 1041
+    "id": 1041,
+    "logo": "https://media.api-sports.io/football/teams/1041.png",
+    "logo_local": "assets/logos/1041.png"
   },
   "goals": {
     "home": 2,
