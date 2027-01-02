@@ -3,7 +3,7 @@
    - الصفحة نفسها: network-first (عشان كل زيارة تجيب آخر تحديث من GitHub Pages)
    - الملفات الثابتة (CSS/JS/أيقونات/manifest): cache-first + تحديث في الخلفية
 */
-const VERSION = "mskora-v1";
+const VERSION = "mskora-v2";
 const SHELL = "mskora-shell-" + VERSION;
 const RUNTIME = "mskora-runtime-" + VERSION;
 
@@ -78,7 +78,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // سيب أي حاجة برّه الموقع للشبكة
 
-  if (req.mode === "navigate" || url.pathname.endsWith("/feed.xml")) {
+  // الصفحة والستايل والسكربتات: network-first — عشان أي تعديل في التصميم يوصل فورًا
+  // ومحدش يعلق على نسخة قديمة متخزنة.
+  if (
+    req.mode === "navigate" ||
+    url.pathname.endsWith("/feed.xml") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js")
+  ) {
     event.respondWith(networkFirst(req, RUNTIME));
     return;
   }

@@ -6,6 +6,7 @@
 """
 import datetime as dt
 import email.utils
+import hashlib
 import json
 import html
 import pathlib
@@ -29,19 +30,33 @@ def esc(value):
     return html.escape(str(value if value is not None else ""), quote=True)
 
 
+def bdi(value):
+    """عزل اتجاه النص: الأرقام والأسماء اللاتينية جوه صفحة عربية بتلزق من غير العزل ده."""
+    return f"<bdi>{esc(value)}</bdi>"
+
+
+def asset_version():
+    """بصمة قصيرة لملفات الواجهة — بتتغيّر مع أي تعديل فتكسر كاش المتصفح والـservice worker."""
+    h = hashlib.sha1()
+    for f in (ROOT / "assets/style.css", ROOT / "assets/app.js", ROOT / "assets/config.js"):
+        if f.exists():
+            h.update(f.read_bytes())
+    return h.hexdigest()[:8]
+
+
 def match_row(m, link_ids=frozenset()):
     status = m.get("status", "ns")
     sh, sa = m.get("sh"), m.get("sa")
     badge = m.get("badge", "")
     has_score = status in ("live", "ft") and sh is not None and sa is not None
-    home_sc = f'<span class="sc">{esc(sh)}</span>' if has_score else ""
-    away_sc = f'<span class="sc">{esc(sa)}</span>' if has_score else ""
+    home_sc = f'<span class="sc">{bdi(sh)}</span>' if has_score else ""
+    away_sc = f'<span class="sc">{bdi(sa)}</span>' if has_score else ""
     if status == "live":
         badge_html = f'<div class="badge live"><i></i>{esc(badge or "مباشر")}</div>'
     elif status == "ft":
         badge_html = f'<div class="badge ft">{esc(badge or "انتهت")}</div>'
     else:
-        badge_html = f'<div class="badge ns">{esc(m.get("time", ""))}</div>'
+        badge_html = f'<div class="badge ns">{bdi(m.get("time", ""))}</div>'
     inner = (
         f'<div class="team home"><span class="nm">{esc(m.get("home"))}</span>{home_sc}</div>'
         f'<div class="mid">{badge_html}</div>'
@@ -246,28 +261,36 @@ def load_details():
     return out
 
 
-def _stat_bar(row):
-    def num(v):
-        if v is None:
-            return None
-        s = str(v).replace("%", "").strip()
-        try:
-            return float(s)
-        except ValueError:
-            return None
+def _num(v):
+    if v is None:
+        return None
+    try:
+        return float(str(v).replace("%", "").strip())
+    except ValueError:
+        return None
 
-    hv, av = num(row.get("home")), num(row.get("away"))
-    total = (hv or 0) + (av or 0)
-    hp = 50 if not total else round((hv or 0) * 100 / total)
-    return (
-        '<div class="stat-row">'
-        f'<div class="stat-vals"><b>{esc(row.get("home") if row.get("home") is not None else "-")}</b>'
-        f'<span>{esc(row.get("label"))}</span>'
-        f'<b>{esc(row.get("away") if row.get("away") is not None else "-")}</b></div>'
-        '<div class="stat-bar">'
-        f'<i class="hb" style="width:{hp}%"></i><i class="ab" style="width:{100 - hp}%"></i>'
-        "</div></div>"
-    )
+
+def _fmt(v):
+    return "-" if v is None or str(v).strip() == "" else str(v)
+
+
+def _stats_table(rows):
+    """جدول إحصائيات: قيمة الفريق (يمين) | اسم الإحصائية والبار | قيمة الفريق التاني (شمال)."""
+    body = []
+    for r in rows:
+        hv, av = _num(r.get("home")), _num(r.get("away"))
+        total = (hv or 0) + (av or 0)
+        hp = 50 if not total else round((hv or 0) * 100 / total)
+        body.append(
+            "<tr>"
+            f'<td class="sv">{bdi(_fmt(r.get("home")))}</td>'
+            f'<td class="sl"><span class="lb">{esc(r.get("label"))}</span>'
+            f'<span class="stat-bar"><i class="hb" style="width:{hp}%"></i>'
+            f'<i class="ab" style="width:{100 - hp}%"></i></span></td>'
+            f'<td class="sv">{bdi(_fmt(r.get("away")))}</td>'
+            "</tr>"
+        )
+    return f'<table class="stats-tbl"><tbody>{"".join(body)}</tbody></table>'
 
 
 def _events_html(detail):
@@ -278,58 +301,63 @@ def _events_html(detail):
     for e in evs:
         side = "home" if e.get("side") == "home" else "away"
         minute = e.get("minute")
-        mm = f"{minute}′" if minute is not None else ""
+        mm = "-" if minute is None else f"{minute}′"
         if e.get("extra"):
             mm = f"{minute}+{e['extra']}′"
         if e.get("kind") == "goal":
             detail_txt = e.get("detail") or ""
-            extra = ""
+            tag = ""
             if "Own Goal" in detail_txt:
-                extra = " (في مرماه)"
+                tag = '<span class="tag">في مرماه</span>'
             elif "Penalty" in detail_txt:
-                extra = " (ضربة جزاء)"
-            assist = f'<span class="assist">صناعة: {esc(e.get("assist"))}</span>' if e.get("assist") else ""
+                tag = '<span class="tag">ضربة جزاء</span>'
+            assist = (
+                f'<span class="assist"><span class="k">صناعة</span>{bdi(e.get("assist"))}</span>'
+                if e.get("assist") else ""
+            )
             rows.append(
-                f'<li class="ev goal {side}"><span class="min">{esc(mm)}</span>'
-                f'<span class="ico goal-dot"></span><div class="ev-t"><b>{esc(e.get("player"))}</b>{extra}{assist}</div></li>'
+                f'<li class="ev goal {side}"><span class="min">{bdi(mm)}</span>'
+                f'<span class="ico goal-dot"></span>'
+                f'<div class="ev-t"><b class="pname">{bdi(e.get("player"))}</b>{tag}{assist}</div></li>'
             )
         else:
             is_red = "Red" in (e.get("detail") or "")
             rows.append(
-                f'<li class="ev card {side}"><span class="min">{esc(mm)}</span>'
+                f'<li class="ev card {side}"><span class="min">{bdi(mm)}</span>'
                 f'<span class="ico card-sq {"red" if is_red else "yellow"}"></span>'
-                f'<div class="ev-t"><b>{esc(e.get("player"))}</b></div></li>'
+                f'<div class="ev-t"><b class="pname">{bdi(e.get("player"))}</b></div></li>'
             )
     return f'<ul class="events">{"".join(rows)}</ul>'
 
 
 def _lineup_html(side, team_name):
+    head = f'<div class="lu-h"><b>{bdi(team_name)}</b>'
     if not side:
-        return (f'<div class="lu-col"><div class="lu-h"><b>{esc(team_name)}</b></div>'
+        return (f'<div class="lu-col">{head}</div>'
                 '<p class="muted-note">التشكيل مش متاح.</p></div>')
+    head += f'<span class="form">{bdi(side.get("formation") or "")}</span></div>'
     starters = "".join(
-        f'<li><span class="num">{esc(p.get("num") or "")}</span>'
-        f'<span class="pname" dir="ltr">{esc(p.get("name"))}</span>'
+        f'<li><span class="num">{bdi(p.get("num") or "")}</span>'
+        f'<span class="pname">{bdi(p.get("name"))}</span>'
         f'<span class="pos">{esc(p.get("pos"))}</span></li>'
         for p in side.get("start") or []
     )
     subs = "".join(
-        f'<li><span class="num">{esc(p.get("num") or "")}</span>'
-        f'<span class="pname" dir="ltr">{esc(p.get("name"))}</span></li>'
+        f'<li><span class="num">{bdi(p.get("num") or "")}</span>'
+        f'<span class="pname">{bdi(p.get("name"))}</span></li>'
         for p in side.get("subs") or []
     )
     coach = side.get("coach") or ""
     return (
-        '<div class="lu-col">'
-        f'<div class="lu-h"><b>{esc(team_name)}</b><span class="form">{esc(side.get("formation") or "")}</span></div>'
-        + (f'<div class="lu-coach">المدرب: <span dir="ltr">{esc(coach)}</span></div>' if coach else "")
+        f'<div class="lu-col">{head}'
+        + (f'<div class="lu-coach"><span class="k">المدرب</span>{bdi(coach)}</div>' if coach else "")
         + f'<ul class="lu-list">{starters}</ul>'
         + (f'<div class="lu-sub-h">البدلاء</div><ul class="lu-list subs">{subs}</ul>' if subs else "")
         + "</div>"
     )
 
 
-def build_match_pages(snap):
+def build_match_pages(snap, av=""):
     """صفحة لكل ماتش ظاهر على الموقع. بترجع ids اللي ليها صفحات."""
     details = load_details()
     meta = snap.get("meta", {})
@@ -351,11 +379,11 @@ def build_match_pages(snap):
     for mid, (row, comp) in rows.items():
         detail = details.get(mid)
         written.add(mid)
-        (MATCH_OUT / f"{mid}.html").write_text(match_page(mid, row, comp, detail, meta), encoding="utf-8")
+        (MATCH_OUT / f"{mid}.html").write_text(match_page(mid, row, comp, detail, meta, av), encoding="utf-8")
     return written
 
 
-def match_page(mid, row, comp, detail, meta):
+def match_page(mid, row, comp, detail, meta, av=""):
     site = meta.get("site") or "Mahmoud Sayed Kora"
     home = (detail or {}).get("home", {}).get("name") or row.get("home")
     away = (detail or {}).get("away", {}).get("name") or row.get("away")
@@ -366,12 +394,12 @@ def match_page(mid, row, comp, detail, meta):
     if gh is None and row.get("sh") is not None:
         gh, ga = row.get("sh"), row.get("sa")
     time_txt = (detail or {}).get("time") or row.get("time") or ""
-    kick_label = time_txt
+    kick_label = bdi(time_txt)
     iso = (detail or {}).get("date") or ""
     if iso[:10]:
         try:
             _d = dt.date.fromisoformat(iso[:10])
-            kick_label = f"{_d.day} {AR_MONTHS[_d.month - 1]} · {time_txt}"
+            kick_label = f"{_d.day} {AR_MONTHS[_d.month - 1]} · {bdi(time_txt)}"
         except ValueError:
             pass
 
@@ -384,19 +412,20 @@ def match_page(mid, row, comp, detail, meta):
         state = time_txt
 
     if gh is not None and ga is not None:
-        score_html = f'<b>{esc(gh)}</b><i>-</i><b>{esc(ga)}</b>'
+        score_html = f'<b>{bdi(gh)}</b><i>-</i><b>{bdi(ga)}</b>'
     else:
         score_html = '<span class="vs">×</span>'
     score_txt = f"{gh} - {ga}" if gh is not None and ga is not None else "×"
 
     meta_bits = [b for b in [
-        (detail or {}).get("venue"),
-        (detail or {}).get("city"),
-        f"الحكم: {(detail or {}).get('referee')}" if (detail or {}).get("referee") else "",
+        bdi((detail or {}).get("venue")),
+        bdi((detail or {}).get("city")),
+        (f'<span class="mbit"><span class="k">الحكم</span>{bdi((detail or {}).get("referee"))}</span>'
+         if (detail or {}).get("referee") else ""),
     ] if b]
 
     if detail and detail.get("stats"):
-        stats_html = "".join(_stat_bar(r) for r in detail["stats"])
+        stats_html = _stats_table(detail["stats"])
     else:
         stats_html = ('<p class="muted-note">'
                       + ("إحصائيات الماتش مش متاحة من المصدر لسه." if detail
@@ -421,7 +450,7 @@ def match_page(mid, row, comp, detail, meta):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css?v={av}">
 </head>
 <body class="match-page">
 <header class="top">
@@ -434,23 +463,23 @@ def match_page(mid, row, comp, detail, meta):
 
 <main class="wrap">
   <div class="match-hero">
-    <div class="mh-league">{esc(league)}</div>
+    <div class="mh-league">{bdi(league)}</div>
     <div class="mh-score">
-      <div class="mh-team"><span class="nm">{esc(home)}</span></div>
+      <div class="mh-team"><span class="nm">{bdi(home)}</span></div>
       <div class="mh-num">{score_html}</div>
-      <div class="mh-team"><span class="nm">{esc(away)}</span></div>
+      <div class="mh-team"><span class="nm">{bdi(away)}</span></div>
     </div>
-    <div class="mh-state {esc(status)}">{esc(state)}</div>
-    {f'<div class="mh-meta">{" · ".join(esc(b) for b in meta_bits)}</div>' if meta_bits else ""}
+    <div class="mh-state {esc(status)}">{bdi(state)}</div>
+    {f'<div class="mh-meta">{" · ".join(meta_bits)}</div>' if meta_bits else ""}
   </div>
 
   <section class="sec">
-    <div class="sec-h"><h2>الأهداف والأحداث</h2><span>{esc(kick_label)}</span></div>
+    <div class="sec-h"><h2>الأهداف والأحداث</h2><span>{kick_label}</span></div>
     <div class="card">{_events_html(detail or {})}</div>
   </section>
 
   <section class="sec">
-    <div class="sec-h"><h2>إحصائيات الماتش</h2><span>{esc(home)} × {esc(away)}</span></div>
+    <div class="sec-h"><h2>إحصائيات الماتش</h2><span>{bdi(home)} × {bdi(away)}</span></div>
     <div class="card stats-card">{stats_html}</div>
   </section>
 
@@ -472,6 +501,7 @@ def match_page(mid, row, comp, detail, meta):
 
 
 def build():
+    av = asset_version()
     snap = json.loads(DATA.read_text(encoding="utf-8"))
     meta = snap.get("meta", {})
     today = snap.get("today", {})
@@ -485,7 +515,7 @@ def build():
         1 for g in today.get("groups", []) for m in g.get("matches", []) if m.get("status") == "ft"
     )
 
-    link_ids = build_match_pages(snap)
+    link_ids = build_match_pages(snap, av)
 
     results = []
     for day in snap.get("results", []):
@@ -536,13 +566,13 @@ def build():
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v={av}">
 </head>
 <body>
 <header class="top" id="top">
   <div class="wrap top-in">
     <div class="brand" dir="ltr"><span class="brand-dot"></span><span class="brand-txt"><b>MAHMOUD SAYED</b><i>KORA</i></span></div>
-    <div class="stamp"><span class="pulse"></span>آخر تحديث <b>{esc(meta.get("updated_label"))}</b></div>
+    <div class="stamp"><span class="pulse"></span>آخر تحديث <b>{bdi(meta.get("updated_label"))}</b></div>
   </div>
   <nav class="nav"><div class="wrap nav-in">{nav_html}</div></nav>
 </header>
@@ -588,12 +618,12 @@ def build():
     <div class="foot-brand" dir="ltr"><b>MAHMOUD SAYED</b><i>KORA</i></div>
     <p class="foot-note">{esc(meta.get("note"))}</p>
     <p class="foot-src">المصادر: {sources}</p>
-    <p class="foot-time">آخر تحديث: {esc(meta.get("updated_label"))} · التوقيت: القاهرة</p>
+    <p class="foot-time">آخر تحديث: {bdi(meta.get("updated_label"))} · التوقيت: القاهرة</p>
   </div>
 </footer>
 
-<script src="assets/config.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/config.js?v={av}"></script>
+<script src="assets/app.js?v={av}"></script>
 </body>
 </html>
 """

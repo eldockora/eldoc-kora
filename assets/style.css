@@ -229,3 +229,51 @@ a{color:inherit;text-decoration:none}
 .ev.card .ico.card-sq{width:9px;height:12px;border-radius:2px}
 .ev.card .ico.yellow{background:#ffc94d}
 .ev.card .ico.red{background:var(--red)}
+
+/* ============ إصلاح اتجاه النص (bidi) + جداول الإحصائيات والتشكيلات ============ */
+bdi{unicode-bidi:isolate}
+.match-page .sec-h span{unicode-bidi:isolate}
+
+/* الأحداث */
+.ev{grid-template-columns:46px 16px minmax(0,1fr);unicode-bidi:isolate}
+.ev .ev-t{min-width:0;text-align:start;line-height:1.5}
+.ev .pname{display:inline;overflow-wrap:anywhere}
+.ev .tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--gold);
+  background:rgba(255,201,77,.12);border-radius:6px;padding:1px 6px;margin-inline-start:6px;vertical-align:middle}
+.ev .assist{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+
+/* إحصائيات: جدول بعمودين أرقام ثابتين */
+.stats-card{padding:0;overflow:hidden}
+.stats-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.stats-tbl tr{border-bottom:1px solid rgba(255,255,255,.05)}
+.stats-tbl tr:last-child{border-bottom:0}
+.stats-tbl td{padding:10px 8px;vertical-align:middle}
+.stats-tbl td.sv{width:62px;text-align:center;font-size:14px;font-weight:800;color:#fff;
+  font-variant-numeric:tabular-nums;white-space:nowrap;unicode-bidi:isolate}
+.stats-tbl td.sl{text-align:center}
+.stats-tbl .lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.stat-bar{display:flex;height:5px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.07);direction:rtl}
+.stat-bar i{display:block;height:100%}
+.stat-bar .hb{background:var(--green)}
+.stat-bar .ab{background:#3b82f6}
+
+/* التشكيلات: عمودين على الأوسع، تحت بعض على الموبايل */
+.lineups{display:grid;grid-template-columns:1fr;gap:0;padding:0}
+.lu-col{min-width:0;padding:14px}
+.lu-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lu-h b{font-size:14px;color:#eaf1fa;overflow-wrap:anywhere}
+.lu-h .form{flex:none}
+.lu-list li{grid-template-columns:26px minmax(0,1fr) auto}
+.lu-list .pname{overflow-wrap:anywhere;unicode-bidi:isolate}
+@media (min-width:560px){
+  .lineups{grid-template-columns:1fr 1fr}
+  .lu-col:first-child{border-inline-end:1px solid rgba(255,255,255,.06)}
+}
+
+/* صفوف فيها لافتة عربية + قيمة لاتينية: فلكس صريح عشان الاتجاه يبقى مضمون */
+.ev .assist{display:flex;gap:5px;align-items:baseline;font-size:11px;color:var(--muted);margin-top:3px}
+.ev .assist .k{color:#93a3b8}
+.mbit{display:inline-flex;gap:4px;align-items:baseline;unicode-bidi:isolate}
+.mbit .k{color:#9fb0c4}
+.lu-coach{display:flex;gap:5px;align-items:baseline}
+.lu-coach .k{color:#93a3b8}
