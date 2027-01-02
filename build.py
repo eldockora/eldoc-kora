@@ -18,6 +18,7 @@ DATA = ROOT / "data" / "snapshot.json"
 OUT = ROOT / "index.html"
 FEED = ROOT / "feed.xml"
 MANIFEST = ROOT / "manifest.json"
+PREDICT = ROOT / "predict.html"
 SHORT_NAME = "MS Kora"
 AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
              "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
@@ -38,7 +39,7 @@ def bdi(value):
 def asset_version():
     """بصمة قصيرة لملفات الواجهة — بتتغيّر مع أي تعديل فتكسر كاش المتصفح والـservice worker."""
     h = hashlib.sha1()
-    for f in (ROOT / "assets/style.css", ROOT / "assets/app.js", ROOT / "assets/config.js"):
+    for f in (ROOT / "assets/style.css", ROOT / "assets/app.js", ROOT / "assets/config.js", ROOT / "assets/predict.js"):
         if f.exists():
             h.update(f.read_bytes())
     return h.hexdigest()[:8]
@@ -484,7 +485,8 @@ def match_page(mid, row, comp, detail, meta, av=""):
   <div class="wrap top-in">
     <a class="brand" href="../index.html" dir="ltr" aria-label="الرئيسية"><span class="brand-dot"></span>
       <span class="brand-txt"><b>MAHMOUD SAYED</b><i>KORA</i></span></a>
-    <a class="back-link" href="../index.html">كل الماتشات ›</a>
+    <div class="top-links"><a class="back-link" href="../index.html">كل الماتشات ›</a>
+      <a class="back-link" href="../predict.html">التوقعات ›</a></div>
   </div>
 </header>
 
@@ -522,6 +524,106 @@ def match_page(mid, row, comp, detail, meta, av=""):
   <div class="foot-brand" dir="ltr"><b>MAHMOUD SAYED</b><i>KORA</i></div>
   <p class="foot-time"><a href="../index.html">الرئيسية</a> · <a href="../feed.xml">RSS</a></p>
 </div></footer>
+</body>
+</html>
+"""
+
+
+def build_predict_page(snap, av=""):
+    """صفحة التوقعات — static بالكامل؛ الحساب والتوقعات بتمشي على Supabase من المتصفح."""
+    meta = snap.get("meta", {})
+    site = meta.get("site") or "Mahmoud Sayed Kora"
+    sources = " · ".join(
+        f'<a href="{esc(s.get("url"))}" target="_blank" rel="noopener">{esc(s.get("name"))}</a>'
+        for s in meta.get("sources", [])
+    )
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التوقعات — {esc(site)}</title>
+<meta name="description" content="توقع نتيجة أي ماتش قبل بدايته، واجمع نقطك وشوف ترتيبك بين اللاعبين.">
+<meta name="theme-color" content="#070b12">
+<meta name="apple-mobile-web-app-title" content="MS Kora">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%2300e07a' font-family='Arial' font-weight='bold'%3EMS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v={av}">
+</head>
+<body class="predict-page">
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html" dir="ltr" aria-label="الرئيسية"><span class="brand-dot"></span>
+      <span class="brand-txt"><b>MAHMOUD SAYED</b><i>KORA</i></span></a>
+    <a class="back-link" href="index.html">كل الماتشات ›</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>توقعات الماتشات</h1>
+    <p class="muted-note">اختار نتيجة أي ماتش قبل ما يبدأ. النتيجة الصح (فوز/تعادل) = <b>3</b> نقط، والنتيجة بالظبط = <b>7</b> نقط.
+    التوقع بيقفل لحظة انطلاق الماتش ومش بيتعدل بعدها.</p>
+  </section>
+
+  <section class="sec" id="auth">
+    <div class="sec-h"><h2>حسابك</h2><span>إيميل وباسورد</span></div>
+    <div class="card auth-card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="login" type="button">دخول</button>
+        <button class="tab" data-tab="signup" type="button">حساب جديد</button>
+      </div>
+      <form id="login-form" class="auth-form">
+        <label>الإيميل<input type="email" name="email" autocomplete="email" required dir="ltr"></label>
+        <label>الباسورد<input type="password" name="password" autocomplete="current-password" required dir="ltr"></label>
+        <button class="btn primary" type="submit">دخول</button>
+      </form>
+      <form id="signup-form" class="auth-form hide">
+        <label>الاسم في الترتيب<input type="text" name="display_name" maxlength="40" required placeholder="مثال: محمود"></label>
+        <label>الإيميل<input type="email" name="email" autocomplete="email" required dir="ltr"></label>
+        <label>الباسورد (6 حروف على الأقل)<input type="password" name="password" autocomplete="new-password" minlength="6" required dir="ltr"></label>
+        <button class="btn primary" type="submit">اعمل حساب</button>
+      </form>
+      <p class="auth-msg" id="auth-msg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div id="app" class="hide">
+    <section class="sec">
+      <div class="sec-h"><h2>أهلاً <span class="who" id="who"></span></h2><button class="btn ghost" id="logout" type="button">خروج</button></div>
+      <div class="card" id="my-stats"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>ماتشات جاية</h2><span id="upcoming-count"></span></div>
+      <div id="upcoming"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>توقعاتي</h2><span id="mine-count"></span></div>
+      <div id="mine"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>الترتيب</h2><span>أعلى 20</span></div>
+      <div id="board"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-brand" dir="ltr"><b>MAHMOUD SAYED</b><i>KORA</i></div>
+    <p class="foot-src">المصادر: {sources}</p>
+  </div>
+</footer>
+
+<script src="assets/config.js?v={av}"></script>
+<script type="module" src="assets/predict.js?v={av}"></script>
 </body>
 </html>
 """
@@ -568,7 +670,7 @@ def build():
     nav_html = "".join(
         f'<a class="chip{" active" if n == 0 else ""}" href="#{i}">{esc(t)}</a>'
         for n, (i, t) in enumerate(nav)
-    )
+    ) + '<a class="chip" href="predict.html">التوقعات</a>' 
 
     doc = f"""<!doctype html>
 <html lang="ar" dir="rtl">
@@ -655,6 +757,7 @@ def build():
 </html>
 """
     OUT.write_text(doc, encoding="utf-8")
+    PREDICT.write_text(build_predict_page(snap, av), encoding="utf-8")
     n_feed = build_feed(snap)
     build_manifest(snap)
     print(f"built {OUT} ({len(doc)} bytes) · matches today={n_today} live={n_live} · feed items={n_feed} · match pages={len(link_ids)}")

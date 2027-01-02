@@ -14,6 +14,14 @@ window.ELDOC_CONFIG = {
   /* كل كام ثانية نعيد تحميل ملف البيانات الثابت (0 = مقفول) */
   autoRefreshSeconds: 0,
 
+  /* Supabase: الحساب والتوقعات.
+   * الـanon key هنا آمن إنه يظهر في المتصفح — كل الصلاحيات متطبقة بـRLS جوه قاعدة البيانات.
+   * مفتاح الـservice_role عمره ما يتحط في الملف ده (بيتحط في GitHub Secrets بس). */
+  supabase: {
+    url: "https://jptduoqibtiyrpaegtrh.supabase.co",
+    anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwdGR1b3FpYnRpeXJwYWVndHJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4Mzk3MzIsImV4cCI6MjExNDQxNTczMn0.dcFm0NfFKAMkInt2jC6U7UZO1Rzje6dpJMCbTGrYK04"
+  },
+
   live: {
     enabled: false,
     provider: "apifootball",        // "apifootball" أو "thesportsdb"

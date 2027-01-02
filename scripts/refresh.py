@@ -242,6 +242,7 @@ def to_match(it):
         "home": ar(((it.get("teams") or {}).get("home") or {}).get("name", "")),
         "away": ar(((it.get("teams") or {}).get("away") or {}).get("name", "")),
         "time": (fixture.get("date") or "")[11:16],
+        "kickoff": fixture.get("date"),
         "status": status,
         "sh": goals.get("home"),
         "sa": goals.get("away"),
