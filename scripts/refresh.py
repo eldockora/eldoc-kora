@@ -201,6 +201,19 @@ def _team_key(name):
     return re.sub(r"[^a-z0-9]", "", str(name or "").lower())
 
 
+TEAMS.update({
+    # فرق ظهرت في مواعيد اليوم/بكرة ومكانتش في الخريطة (إيطاليا/إسبانيا/فرنسا/البرتغال/الإمارات)
+    "Como": "كومو", "Parma": "بارما", "Sassuolo": "ساسولو",
+    "Malaga": "مالقا", "Racing Santander": "راسينج سانتاندير",
+    "Deportivo La Coruna": "ديبورتيفو لاكورونيا", "Deportivo La Coruña": "ديبورتيفو لاكورونيا",
+    "Lens": "لانس", "Le Havre": "لوهافر", "Le Mans": "لومان", "Paris FC": "باريس إف سي",
+    "Rio Ave": "ريو أفي", "Moreirense": "موريرينزي",
+    "Vitória SC": "فيتوريا", "Vitoria SC": "فيتوريا", "Academico Viseu": "أكاديميكو فيزيو",
+    "Al Wahda FC": "الوحدة", "Al-Jazira": "الجزيرة", "Baniyas SC": "بني ياس",
+    "Al-Ittihad Kalba": "الاتحاد كلباء", "Hatta SC": "حتا", "Khorfakkan": "خورفكان",
+    "Sharjah FC": "الشارقة", "Shabab Al Ahli Dubai": "شباب الأهلي",
+})
+
 TEAMS_NORM = {_team_key(k): v for k, v in TEAMS.items()}
 
 
