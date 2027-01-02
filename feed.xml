@@ -6,31 +6,15 @@
     <atom:link href="https://eldockora.github.io/eldoc-kora/feed.xml" rel="self" type="application/rss+xml"/>
     <description>أخبار ونتايج الكورة المصرية والعالمية</description>
     <language>ar</language>
-    <lastBuildDate>Sat, 02 Jan 2027 02:27:44 +0200</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 02:30:55 +0200</lastBuildDate>
     <generator>build.py</generator>
     <item>
       <title>أبرزهم السولية وبيكهام وبسام، سيراميكا يتجاهل التجديد لـ7 لاعبين مع اقتراب نهاية عقودهم</title>
       <link>https://www.vetogate.com/5803543</link>
       <guid isPermaLink="true">https://www.vetogate.com/5803543</guid>
-      <pubDate>Sat, 02 Jan 2027 02:29:03 +0200</pubDate>
+      <pubDate>Sat, 02 Jan 2027 02:30:56 +0200</pubDate>
       <category>فيتو</category>
       <description>تجاهل مسؤولو نادي سيراميكا كليوباترا فتح ملف تجديد عقود عدد من لاعبي الفريق في ظل اقتراب نهاية عقودهم بنهاية الموسم الجاري، دون بدء مفاوضات رسمية معهم حتى الآن.</description>
-    </item>
-    <item>
-      <title>بعد العروض الخليجية، عدي الدباغ يحسم موقفه من الرحيل عن الزمالك في يناير</title>
-      <link>https://www.vetogate.com/5803537</link>
-      <guid isPermaLink="true">https://www.vetogate.com/5803537</guid>
-      <pubDate>Sat, 02 Jan 2027 02:29:03 +0200</pubDate>
-      <category>فيتو</category>
-      <description>كشف أمير هشام عن موقف الفلسطيني عدي الدباغ، مهاجم الفريق الأول لكرة القدم بنادي الزمالك، من إمكانية الرحيل خلال فترة الانتقالات الشتوية الجارية</description>
-    </item>
-    <item>
-      <title>البنك الأهلي يطلب أقطاي عبد الله من الأهلي وكباكا من زد</title>
-      <link>https://www.vetogate.com/5803523</link>
-      <guid isPermaLink="true">https://www.vetogate.com/5803523</guid>
-      <pubDate>Sat, 02 Jan 2027 01:44:15 +0200</pubDate>
-      <category>فيتو</category>
-      <description>كشف أمير هشام عن تحركات نادي البنك الأهلي للتعاقد مع عدد من لاعبي الأهلي خلال فترة الانتقالات الحالية، في إطار خطة تدعيم صفوف الفريق استعداداً للفترة المقبلة.</description>
     </item>
     <item>
       <title>فيديو.. مباراة تتحول إلى "نزال مصارعة" ليلة رأس السنة</title>
@@ -39,6 +23,14 @@
       <pubDate>Fri, 01 Jan 2027 23:44:58 +0200</pubDate>
       <category>سكاي نيوز عربية</category>
       <description>اختتم فريقا جامعتي ميزوري وبايلور عام 2026 بمشاجرة عنيفة أشبه بنزالات المصارعة الحرة، اندلعت في الدقيقة الأخيرة من المباراة التي انتهت بفوز الأول بنتيجة 31-28، ضمن بطولة "تكساس بول" لكرة القدم الأميركية في هيوستن.</description>
+    </item>
+    <item>
+      <title>اتفاق مبدئي وعقبتان أمام استحواذ تركي آل الشيخ على ديربي كاونتي</title>
+      <link>https://www.aljazeera.net/sport/2027/1/2/%d8%aa%d8%b1%d9%83%d9%8a-%d8%a2%d9%84-%d8%a7%d9%84%d8%b4%d9%8a%d8%ae-%d8%af%d9%8a%d8%b1%d8%a8%d9%8a-%d9%83%d8%a7%d9%88%d9%86%d8%aa%d9%8a?traffic_source=rss</link>
+      <guid isPermaLink="true">https://www.aljazeera.net/sport/2027/1/2/%d8%aa%d8%b1%d9%83%d9%8a-%d8%a2%d9%84-%d8%a7%d9%84%d8%b4%d9%8a%d8%ae-%d8%af%d9%8a%d8%b1%d8%a8%d9%8a-%d9%83%d8%a7%d9%88%d9%86%d8%aa%d9%8a?traffic_source=rss</guid>
+      <pubDate>Fri, 01 Jan 2027 23:00:00 +0200</pubDate>
+      <category>الجزيرة</category>
+      <description>تزايد الاستثمار العربي في أندية إنجلترا، فبعد سيتي ونيوكاسل، يأتي الدور على نادي دربي كاونتي</description>
     </item>
     <item>
       <title>فليك يزف بشرى سارة لجماهير برشلونة</title>
@@ -55,6 +47,14 @@
       <pubDate>Fri, 01 Jan 2027 15:00:26 +0200</pubDate>
       <category>سكاي نيوز عربية</category>
       <description>تلقى المهاجم البرازيلي الشاب إندريك ضربة قوية قضت على آمال انتقاله المحتمل إلى نادي ميلان الإيطالي في فترة الانتقالات الشتوية، وذلك بعد إصابة ستحرمه من اللعب لفترة طويلة.</description>
+    </item>
+    <item>
+      <title>ريال مدريد يحسم سباق التعاقد مع جوهرة مانشستر يونايتد</title>
+      <link>https://www.skynewsarabia.com/sport/1915025-%D8%B1%D9%8A%D8%A7%D9%84-%D9%85%D8%AF%D8%B1%D9%8A%D8%AF-%D9%8A%D8%AD%D8%B3%D9%85-%D8%B3%D8%A8%D8%A7%D9%82-%D8%A7%D9%84%D8%AA%D8%B9%D8%A7%D9%82%D8%AF-%D8%AC%D9%88%D9%87%D8%B1%D8%A9-%D9%85%D8%A7%D9%86%D8%B4%D8%B3%D8%AA%D8%B1-%D9%8A%D9%88%D9%86%D8%A7%D9%8A%D8%AA%D8%AF</link>
+      <guid isPermaLink="true">https://www.skynewsarabia.com/sport/1915025-%D8%B1%D9%8A%D8%A7%D9%84-%D9%85%D8%AF%D8%B1%D9%8A%D8%AF-%D9%8A%D8%AD%D8%B3%D9%85-%D8%B3%D8%A8%D8%A7%D9%82-%D8%A7%D9%84%D8%AA%D8%B9%D8%A7%D9%82%D8%AF-%D8%AC%D9%88%D9%87%D8%B1%D8%A9-%D9%85%D8%A7%D9%86%D8%B4%D8%B3%D8%AA%D8%B1-%D9%8A%D9%88%D9%86%D8%A7%D9%8A%D8%AA%D8%AF</guid>
+      <pubDate>Fri, 01 Jan 2027 11:56:19 +0200</pubDate>
+      <category>سكاي نيوز عربية</category>
+      <description>توصل نادي ريال مدريد الإسباني لكرة القدم لاتفاق من أجل التعاقد مع المهاجم الواعد في صفوف مانشستر يونايتد الإنجليزي، جي جي غابرييل، بموجب عقد يمتد لـ3 سنوات، حسبما أفاد تقرير إخباري، الخميس.</description>
     </item>
     <item>
       <title>صراع الصدارة بين برشلونة وريال مدريد يتجدد في الجولة 18 بالدوري الإسباني</title>
