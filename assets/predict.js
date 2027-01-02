@@ -41,6 +41,7 @@ function arabicError(err) {
   if (low.includes("password")) return "الباسورد ضعيف أو أقل من 6 حروف.";
   if (low.includes("rate limit") || low.includes("too many")) return "محاولات كتير — استنى شوية وجرّب تاني.";
   if (low.includes("row-level security") || low.includes("violates row-level")) return "التوقع مقفول: الماتش بدأ أو مش متاح.";
+  if (low.includes("check constraint")) return "اكتب نتيجة من 0 لـ20 في الخانتين.";
   return m || "حصلت مشكلة، جرّب تاني.";
 }
 
